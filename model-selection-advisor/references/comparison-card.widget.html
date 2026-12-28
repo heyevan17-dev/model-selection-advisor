@@ -1,5 +1,9 @@
-<!-- v0.14 对比卡：退回用户图1的轻量样式：一块综合能力条形 + 一张两列对照。不要顶部 verdict 胶囊/彩色矩阵。 -->
+<!-- 对比卡固定模板（v0.22）。传给 show_widget 时复制整个模板，只把模板占位符替换为当轮事实。
+     保留 class、顺序与结构；配色/字体可按宿主主题适配，但只保留“一块综合能力条形 + 一张两列对照”，不加 verdict 胶囊或彩色矩阵。
+     综合分、条形宽度（同一标尺）、各行事实和“未核到”必须来自本轮可核资料；只有双方都有同项结果才可以判哪方更好。
+     不留占位符；不加文档外壳、脚本、外链或额外版式。 -->
 <style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .cmp-wrap{max-width:780px;margin:0 auto;background:#fff;border:1px solid #e5eaf2;border-radius:22px;padding:24px 26px 18px;box-shadow:0 10px 28px #23365316;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#172033}
 .cmp-eyebrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#6b7487}
 .cmp-title{font-size:30px;line-height:1.2;margin:8px 0 14px}
@@ -20,6 +24,7 @@
 .cmp-foot{font-size:11px;color:#6b7487;line-height:1.5;margin-top:14px}
 </style>
 <div class="cmp-wrap">
+  <h2 class="sr-only">{{无障碍摘要：A 与 B 的对比结论；只写有同项证据的结论}}</h2>
   <div class="cmp-eyebrow"><span>{{日期}} · {{核对的资料版本}}</span><span>{{平台}}</span></div>
   <h1 class="cmp-title">{{A}} 比 {{B}} 强在哪</h1>
 

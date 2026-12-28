@@ -1,5 +1,10 @@
-<!-- 这是版式模板，不是推荐。必须用本轮全量候选排名替换所有 {{...}}，不用的行删掉；不得保留占位符。 -->
+<!-- 模型选型卡固定模板（v0.22）。传给 show_widget 时复制整个模板，只把模板占位符替换为当轮事实。
+     保留 class、顺序与结构；配色/字体可按宿主主题适配，但两档榜单各固定 3 行，不增删。
+     榜单顺序、模型名、分数、倍率/花费只取 rank_workbuddy.py 的输出；同一场景/档位的首选与短名单不得由模型重排。
+     条形宽度 = 该候选的 score 数值后接 %（同一标尺）；未核到的字段写“未核到”，不编造。
+     不留占位符；不加文档外壳、脚本、外链或额外版式。 -->
 <style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .msa-card{max-width:760px;margin:0 auto;background:#fff;border-radius:24px;padding:26px 28px 20px;box-shadow:0 10px 28px #23365316;border:1px solid #e5eaf2;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#172033}
 .msa-eyebrow{display:flex;justify-content:space-between;font-size:12px;color:#6b7487;margin-bottom:12px}
 .msa-kicker{font-size:15px;color:#6b7487;margin:0}
@@ -22,6 +27,7 @@
 .msa-foot{font-size:11px;color:#6b7487;line-height:1.5;margin-top:12px}
 </style>
 <div class="msa-card">
+  <h2 class="sr-only">{{无障碍摘要：首选模型 + 一句为什么}}</h2>
   <div class="msa-eyebrow"><span>{{本轮年份/周次 + 标注}}</span><span>{{适用范围：平台 + 套餐/地区}}</span></div>
   <p class="msa-kicker">{{场景小标，例如“今天先用”}}</p>
   <h1 class="msa-title">{{本轮首选模型}}</h1>
@@ -30,13 +36,13 @@
   <div class="msa-pills"><span class="msa-pill">{{2–4 个真实能力标签}}</span></div>
   <div class="msa-rule"></div>
   <h2 class="msa-h">免费推荐榜 <span style="font-size:12px;font-weight:400;color:#6b7487">不升级 · 0积分优先</span></h2>
-  <!-- 2–3 行来自 --tier current；0积分放前，有倍率也写清。至少列前3。 -->
+  <!-- 前 3 行取 --tier current 的 eligibleShortlist 前三名；顺序照抄，倍率/花费写清。 -->
   <div class="msa-row msa-main"><span>{{免费候选1}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
   <div class="msa-row"><span>{{免费候选2}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
   <div class="msa-row"><span>{{免费候选3}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
   <div class="msa-rule"></div>
   <h2 class="msa-h">会员推荐榜 <span style="font-size:12px;font-weight:400;color:#6b7487">已有会员 / 愿意升级</span></h2>
-  <!-- 2–3 行来自 --tier upgrade；至少列前3。 -->
+  <!-- 前 3 行取 --tier upgrade 的 eligibleShortlist 前三名；顺序照抄。 -->
   <div class="msa-row msa-main"><span>{{会员候选1}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
   <div class="msa-row"><span>{{会员候选2}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
   <div class="msa-row"><span>{{会员候选3}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
