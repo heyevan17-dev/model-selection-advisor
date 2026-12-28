@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Render the weekly model overview as a fixed, local HTML card.
+"""Build a fixed native WorkBuddy widget payload for the weekly overview.
 
-The agent supplies structured content only.  This script owns the HTML, CSS,
-layout, validation, file naming and display (default browser).  The card does
-NOT depend on the model's HTML ability or on a host widget tool.
+The agent supplies structured content only. This script owns the HTML/CSS
+fragment, validation, escaping and file naming. The agent then passes the
+prebuilt ``title``/``widget_code``/``loading_messages`` payload unchanged to the host's
+``show_widget`` tool, which is the only channel that renders inside the
+WorkBuddy conversation.
 
 Usage:
     python3 scripts/weekly_card.py --data <weekly-card-data.json>
-    python3 scripts/weekly_card.py --data <file> --no-open   # for tests/CI
+    python3 scripts/weekly_card.py --data <file> --out-dir /tmp/x
 
 Data shape (all prose values are plain text, never HTML):
 {
@@ -35,18 +37,18 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import os
 import re
 import shutil
 import sys
-import webbrowser
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "references" / "weekly-card.template.html"
+TEMPLATE = ROOT / "references" / "weekly-widget.template.html"
 MAX_RELEASES = 8
 MAX_TRIES = 3
 MISSING = "未核到"
@@ -168,7 +170,7 @@ def _try_item(item, index: int) -> str:
     )
 
 
-def build_html(data: dict) -> str:
+def build_widget_code(data: dict) -> str:
     if not isinstance(data, dict):
         raise CardDataError("数据文件顶层必须是 JSON 对象")
     try:
@@ -239,7 +241,7 @@ def build_html(data: dict) -> str:
 
     week = dt.date.fromisoformat(date).isocalendar()
     replacements = {
-        "{{PAGE_TITLE}}": _esc(f"WorkBuddy 每周模型速览 · {date}"),
+        "{{SR_ONLY}}": _esc(headline),
         "{{WEEK_LABEL}}": _esc(f"{week.year}-W{week.week:02d} · {date}"),
         "{{PERIOD_LABEL}}": _esc(f"覆盖 {start} 至 {end}"),
         "{{HEADLINE}}": _esc(headline),
@@ -258,7 +260,7 @@ def build_html(data: dict) -> str:
     return output
 
 
-def write_card(data_path: Path, out_dir: Path, open_card: bool = True) -> dict:
+def write_card(data_path: Path, out_dir: Path) -> dict:
     try:
         data = json.loads(data_path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -266,39 +268,43 @@ def write_card(data_path: Path, out_dir: Path, open_card: bool = True) -> dict:
     except json.JSONDecodeError as exc:
         raise CardDataError(f"数据文件不是有效 JSON：{exc}") from exc
 
-    output = build_html(data)
+    widget_code = build_widget_code(data)
     date = data["date"].strip()
     out_dir.mkdir(parents=True, exist_ok=True)
-    card = out_dir / f"weekly-card-{date}.html"
-    card.write_text(output, encoding="utf-8")
-    latest = out_dir / "weekly-card-latest.html"
-    shutil.copyfile(card, latest)
+    card_fragment = out_dir / f"weekly-card-{date}.html"
+    card_fragment.write_text(widget_code, encoding="utf-8")
+    payload = {
+        "date": date,
+        "title": f"每周模型速览_{date}",
+        "loading_messages": "正在整理本周模型速览…",
+        "widget_code": widget_code,
+    }
+    payload_file = out_dir / f"weekly-widget-{date}.json"
+    payload_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    latest_payload = out_dir / "weekly-widget-latest.json"
+    shutil.copyfile(payload_file, latest_payload)
     manifest = {
         "date": date,
-        "card": str(card.resolve()),
-        "latest": str(latest.resolve()),
+        "title": payload["title"],
+        "loading_messages": payload["loading_messages"],
+        "widgetPayload": str(payload_file.resolve()),
+        "widgetLatest": str(latest_payload.resolve()),
+        "cardFragment": str(card_fragment.resolve()),
         "sourceData": str(data_path.resolve()),
         "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "widgetCodeSha256": hashlib.sha256(widget_code.encode("utf-8")).hexdigest(),
     }
     (out_dir / "latest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    opened = False
-    if open_card:
-        try:
-            opened = bool(webbrowser.open(latest.resolve().as_uri()))
-        except Exception:
-            opened = False
-    return {**manifest, "opened": opened}
+    return manifest
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", required=True, help="weekly-card-content JSON file")
     parser.add_argument("--out-dir", default=None, help="override output directory (default: <stateDir>/weekly-cards)")
-    parser.add_argument("--no-open", action="store_true", help="do not open the card in the default browser")
     args = parser.parse_args()
     try:
-        result = write_card(Path(args.data), Path(args.out_dir).expanduser() if args.out_dir else state_dir() / "weekly-cards", not args.no_open)
+        result = write_card(Path(args.data), Path(args.out_dir).expanduser() if args.out_dir else state_dir() / "weekly-cards")
     except CardDataError as exc:
         print(f"WEEKLY_CARD_ERROR: {exc}", file=sys.stderr)
         return 2
