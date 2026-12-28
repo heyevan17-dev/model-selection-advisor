@@ -94,7 +94,7 @@ def check_automation_invocation(copy: Path, skill: str, errors: list[str]) -> No
             errors.append("scheduling.md user-visible prompt third line must refer to the Skill workflow")
         for banned in (
             "references/", "scripts/", ".py", ".md", ".html", "show_widget", "weekly_collect",
-            "weekly-update", "skill", "技能目录", "状态目录", "/Users/", "~/. ", "snapshot",
+            "weekly-update", "skill", "技能目录", "状态目录", "/Users/", "~/", "snapshot",
             "releaseCandidates", "Changelog", "v3/config", "Credits", "show_widget",
         ):
             if banned.lower() in weekly_prompt.lower():
