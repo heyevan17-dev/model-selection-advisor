@@ -1,7 +1,7 @@
 {
   "name": "model-selection-advisor",
   "displayName": "模型选型参谋",
-  "version": "0.23",
+  "version": "0.24",
   "packVersion": "2026-W52",
   "packDate": "2026-12-24",
   "entrypoint": "SKILL.md",
