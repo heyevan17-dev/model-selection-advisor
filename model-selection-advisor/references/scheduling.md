@@ -1,25 +1,23 @@
 # 定时提醒 · 自包含提示词
 
-## v0.21：对话内原生卡，模型只转交固定载荷（2026-12-28）
+## v0.22：三张卡统一为固定模板、模型直接调用 `show_widget`（2026-12-28）
 
-WorkBuddy **只在会话模型调用 `show_widget` 时**才会在对话里渲染原生卡片；Skill 无法绕过这一步直接向对话注入 UI。v0.20 的“本地 HTML + 浏览器打开”不是用户要的形式，已取消。
+WorkBuddy **只在会话模型调用 `show_widget` 时**才会在对话里渲染原生卡片；Skill 无法绕过这一步直接向对话注入 UI。v0.20 的浏览器打开方式已取消；v0.21 的“脚本生成完整载荷、模型转发”也移除——那没有解决模型是否调用工具，只增加了额外步骤。v0.22 采用更直接的路径：
 
-v0.21 把**样式与渲染内容**完全前置到脚本；模型只做内容 JSON 和工具转交：
-
-1. 模型只写结构化内容 JSON：`<stateDir>/weekly-data-<date>.json`，键见 `references/weekly-card-data.example.json`。
-2. 运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板 `references/weekly-widget.template.html` 生成 `<stateDir>/weekly-cards/weekly-widget-<date>.json`（以及 latest），其中 `title`、`widget_code`、`loading_messages` 已是可直接调用的完整载荷。
-3. **在同一轮调用 `show_widget`，把载荷中的 `title`、`widget_code`、`loading_messages` 原样传入。** 不修改 `widget_code`，不自行写 HTML/CSS；不使用浏览器、不把 HTML 存成文件卡替代、不把周更写成长篇报告。
-4. 如果 JSON 校验失败，按报错改 JSON 再运行脚本。若当前宿主没有 `show_widget` 或调用失败：明确告诉用户“当前会话无法渲染原生卡片”并停止，**不要用浏览器、文字清单、Markdown 伪卡片或 HTML 代码块替代**。
+1. 先按 `references/weekly-collection-protocol.md` 现场采集并核对事实，落 `<stateDir>/weekly-snapshots/<date>.json`。
+2. 复制 `references/weekly-update.widget.html` 固定模板，只用 snapshot 已核实的发布、可用性和类别内容替换 `{{...}}`。保留 class、结构、固定栏目和字段顺序；配色/字体可按宿主主题适配；不留占位符。
+3. **直接调用 `show_widget`**（参数格式见 `references/card-protocol.md`）：`title="每周模型速览_<YYYY-MM-DD>"`、`widget_code=<填好的 HTML 片段>`、`loading_messages="正在整理本周模型速览…"`。`loading_messages` 是一个字符串，不是数组。
+4. 没有 `show_widget`、调用失败或模板无法填完整：明确告诉用户“当前会话无法渲染原生卡片”并停止，**不用浏览器、文字清单、Markdown 伪卡片或 HTML 代码块替代**。
 5. 卡片渲染成功后，最终回复最多 2 句；不重抄卡片全文、不贴 19 款全名单或采集日志。
 
-**一致性保证**：卡片模板、CSS、字段顺序、转义与最终 `widget_code` 都在脚本中固定；不同模型只提供文字内容并转交同一个载荷，**不再由模型决定卡片样式**。宿主限制是：若模型完全不调用 `show_widget`，任何 Skill 都无法在对话里强制插入卡片；遇到这种情况必须明说无法渲染，绝不自作主张换版式。
+**一致性边界**：三张卡都共用结构固定、来源固定的模板；模型只负责填当轮事实和调用工具。日用推荐还有 `rank_workbuddy.py` 的确定性排序，保证同包版本、同场景/档位的推荐在所有机器一致。宿主层面的工具调用仍由会话模型发起。
 
 ## v0.18 起的现场采集（继续有效）
 
 周更的每个触发必须走 `references/weekly-collection-protocol.md`：先运行
 `python3 scripts/weekly_collect.py --date <YYYY-MM-DD>`，抓 WorkBuddy 官方 Model/Changelog/定价/积分
 与条件可用的 v3/config，落盘 `<stateDir>/weekly-snapshots/<date>.json`；再用搜索找上一周新发布并填
-`releaseCandidates`（只记有原文 URL+日期的）；最后写成内容 JSON 并运行 `weekly_card.py`。
+`releaseCandidates`（只记有原文 URL+日期的）；最后按 `weekly-update.widget.html` 填好并调用 `show_widget`。
 **旧 weekly-pack 的 changes:[] 不能当“没有新发布”的证据**，也不许只读旧副本。来源失败/partial 就写
 “本周无法完整核验”，绝不能说“本周没有新发布”。
 
@@ -31,26 +29,12 @@ v0.21 把**样式与渲染内容**完全前置到脚本；模型只做内容 JSO
 - 「最近发布」每条写模型名、日期、能做什么、**在哪能用到**（平台 / 套餐）、能不能试；最多 8 条。
   没有新发布写“本周暂无已核实的新发布”。来源失败或没搜成写“本周无法完整核验”。不编。
 - 「按类别看」六类（图片、视频、数据分析、写作·资料、编程、长文）；没有数据就写“未核到”，不要硬凑名字。WorkBuddy 没有直接生图/生视频入口时，不承诺平台内出图。
-- 「本周可以试试」最多 3 条，带花费；这是试玩建议，不是叫用户换主选。没有合适条目时脚本会显示固定提示。
+- 「本周可以试试」最多 3 条，带花费；这是试玩建议，不是叫用户换主选。没有合适条目时写“本周先不用折腾”，不编造。
 - **不要评分/分数/百分比/排名**。价格倍率用“不扣积分 / 0.xx 倍 / 未核到”说。
 - 先按 weekly-collection-protocol 现场采集，再和上次成功快照对比；catalog 是 12-25 的底账，不能当 fresh 源。新模型/优惠不自动换主推。
 - 只推荐不改设置。上次没看成功，就把漏掉的变化放最前。
 
-**内容 JSON 的最小结构**（完整示例见 `references/weekly-card-data.example.json`）：
-
-```json
-{
-  "date": "YYYY-MM-DD", "periodStart": "YYYY-MM-DD", "periodEnd": "YYYY-MM-DD",
-  "headline": "一句话结论", "summary": "两三句说明",
-  "releasesStatus": "confirmed | none | unverified",
-  "releases": [{"name":"...", "date":"YYYY-MM-DD", "what":"...", "record":"...", "where":"...", "canTry":"..."}],
-  "categories": {"image":{"fit":"...","try":"...","cost":"..."}, "video":{}, "data":{}, "writing":{}, "coding":{}, "longform":{}},
-  "tryList": [{"name":"...", "cost":"...", "why":"..."}],
-  "sourceNote": "一句话来源核验说明，不要贴完整 URL 清单"
-}
-```
-
-字段里的值一律是普通文字，由 `weekly_card.py` 转义；不要自己往 JSON 里写 HTML 标签。`releasesStatus` 必须如实：有已核实发布用 `confirmed`，确认没有新发布用 `none`，无法核验用 `unverified`。
+**周更内容清单**：标题与摘要；最近发布（模型名、日期、能做什么、在哪用、能不能试）；六类用途（图片、视频、数据分析、写作·资料、编程、长文）；本周可以试试；一句话来源说明。所有值只来自本次 snapshot 与已核检索；没有已核实发布写“本周暂无已核实的新发布”，来源失败写“本周无法完整核验”。正文中的文字要作为纯文本放进 HTML，不写分数/百分比/排名。
 
 先问：你希望星期几、几点、用哪个时区？默认建议周一 09:00（Asia/Shanghai）。
 把用户的范围（平台 / 国内或国际、套餐、渠道、关注场景）和时区写进提示词。
@@ -72,9 +56,8 @@ v0.21 把**样式与渲染内容**完全前置到脚本；模型只做内容 JSO
 3) 读 snapshot 的 addedOfficialModels / removedOfficialModels / modelListChanged / changelogRecent。
    没有新模型也要看这份现场快照，不能看旧 weekly-pack 的 changes:[] 就说“无新发布”。
    任一来源失败或 collectionStatus=partial → 按无法完整核验处理，不能写“无新发布”。
-4) 把周更内容写成 <stateDir>/weekly-data-<date>.json（结构见 references/weekly-card-data.example.json，字段值全是普通文字）。
-   然后运行 python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json。
-   然后读取脚本生成的 <stateDir>/weekly-cards/weekly-widget-<date>.json，把 title、widget_code、loading_messages 三个字段原样传给 show_widget（不要再改 HTML/CSS）。
+4) 按 references/card-protocol.md，复制 references/weekly-update.widget.html 固定模板，
+   用 snapshot 的已核事实替换全部 {{...}}，然后直接调用 show_widget（不要把模板交给其他工具）。
    不要用浏览器打开本地文件，不要用长报告或 Markdown 伪卡片替代。卡片渲染成功后只回复最多 2 句。
 5) 成功后只更新 <stateDir>/last-seen.json 的 lastSeenAt/lastSnapshotDate/lastSnapshotFile；
    weekly-pack.json 是旧手工数据，不要改。不要改任何设置。
