@@ -1,10 +1,10 @@
 ---
 name: model-selection-advisor
 description: 模型选型参谋（只推荐，不改设置）。像一个懂行的朋友，按用户所在平台、当前可选模型和真实花费，帮不懂 AI 的普通用户选一个“现在先用哪个”，并说清什么时候换。
-version: 0.20
+version: 0.21
 ---
 
-# 模型选型参谋 · Skill v0.20
+# 模型选型参谋 · Skill v0.21
 
 > **最高优先级（口吻指令之前，排名之前）：** 用户原话明确说“我不知道选哪个 / 我没想好 / 你帮我决定”时，
 > **必须调用 WorkBuddy 内置的 `AskUserQuestion` 工具弹出可点选项**（调用格式见 `references/ask-user-question.md`）；
@@ -113,7 +113,7 @@ python3 scripts/rank_workbuddy.py --scene general --tier upgrade
    `show_widget(title="模型选型卡", widget_code=<按本轮排名把 references/selection-card.widget.html 里的 {{占位符}} 全部换成真实数据；不得保留占位符，也不得照抄旧示例>, loading_messages="正在画选型卡…")`。
    `loading_messages` 必须是**一个字符串**，不能传数组（v0.6 实测传数组会产生 Invalid input 报错）。
    `widget_code` 必须是裸 HTML 片段（没有 `<html>` / `<head>` / `<body>` / `<!DOCTYPE>`）。`selection-card.widget.html` 只有占位符版式——**必须根据本轮全候选排名填当前模型/费用**；旧截图和旧示例在 references/examples/，只是历史样子，绝不能照抄。
-2. 调用失败、工具报错或没有 `show_widget` 时：**日常选型卡**可以退回纯文本卡并说明“这张文字版凑合看”。**每周模型速览不是 `show_widget` 卡**，它固定由 `scripts/weekly_card.py` 生成并打开本地 HTML 卡（见下文）；任何卡片都不能把 HTML 代码贴出来装成卡片。
+2. 调用失败、工具报错或没有 `show_widget` 时：**日常选型卡**可以退回纯文本卡并说明“这张文字版凑合看”。**每周模型速览**的样式必须由脚本预生成；若没有 `show_widget` 或调用失败，如实说明当前宿主无法在对话内渲染卡片并停止——不用浏览器弹出、长报告或代码块替代。任何卡片都不能把 HTML 代码贴出来装成卡片。
 3. 可选：同时按本轮数据填 `references/selection-card.html` 的占位符，保存成 .html 作为可打开的产物；但首选还是 `show_widget` 内嵌显示。
 4. 不要再问“宿主是否支持”；只要工具在，就直接用。
 
@@ -153,7 +153,7 @@ python3 scripts/rank_workbuddy.py --scene general --tier upgrade
 用户同意后才创建；用户没提就**不要**擅自建定时任务。创建前必须把三件事说清：
 1. WorkBuddy 的定时任务目前需要选「允许完全访问」（可读写本机文件、联网、运行命令）；需要用户自己确认授权，不能代勾。
 2. 每周状态存在用户本机 `~/.workbuddy-ai/model-selection-advisor-state/`（快照、last-seen），不在云端；升级 Skill 不会覆盖（如被更换路径，脚本会打印 stateDir）。
-3. 周更不再依赖会话模型来画卡：先用 weekly_collect.py 抓官方 Model/Changelog/定价/积分，搜索上一周新发布，落 snapshot、对比；把内容写成结构化 JSON，再运行 `scripts/weekly_card.py` 用固定模板生成并打开**本地 HTML 可视卡片**。用什么模型都可以，卡片样式不由模型决定。
+3. 周更不再由会话模型画卡：先用 weekly_collect.py 抓官方 Model/Changelog/定价/积分，搜索上一周新发布，落 snapshot、对比；把内容写成结构化 JSON，运行 `scripts/weekly_card.py` 生成**预建的 `show_widget` 载荷**，再原样调用 `show_widget` 渲染进对话。样式和 HTML 全部由脚本决定，不由模型生成。
 用户要能改时间/暂停：在 WorkBuddy 定时任务里改/停；不能谎称已改。
 可用 `references/onboarding.md` 的步骤；用户没工具就给可粘贴 prompt。
 ## 提醒（只在用户提出时）
@@ -163,12 +163,12 @@ python3 scripts/rank_workbuddy.py --scene general --tier upgrade
   话给他。不能谎称“已设置”。
 - 提醒内容要自包含（见 `references/scheduling.md`）；可改时间、可暂停、可删。怎么改/停要直接说。
 - **每周自动提醒是「模型动态内容」，不是日常选型卡（2026-12-25 用户 P1）**：**必须先按 `references/weekly-collection-protocol.md` 现场采集，再总结**（2026-12-28 v0.18）：运行 `scripts/weekly_collect.py` 抓官方页 → 落 snapshot → 搜索上一周新发布 → 对比上次 → 出周更。**不许把旧 weekly-pack 的 changes:[] 当“无新发布”。** 必须读 `references/scheduling.md`。内容按六类（图片 / 视频 / 数据分析 / 写作·资料 / 编程 / 长文）、最近发布、本周可以试写；**不要评分/分数/百分比/排名**。
-- **v0.20 确定性周更卡（2026-12-28 用户 P0）——样式绝不交给模型**：
+- **v0.21 对话内原生周更卡（2026-12-28 用户 P0）——模型只转交预渲染载荷**：
   1. 模型只负责研究并写结构化内容 JSON：`<stateDir>/weekly-data-<date>.json`。字段用 `references/weekly-card-data.example.json` 的键；只写普通文字，不写 HTML/CSS。
-  2. 运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本读取固定模板 `references/weekly-card.template.html`，生成 `<stateDir>/weekly-cards/weekly-card-<date>.html` 与 `weekly-card-latest.html`，并打开默认浏览器；这就是周更卡片的唯一呈现方式。
-  3. 模型不得自己生成/改写周更 HTML 或 CSS，**不得调用 `show_widget` 来画周更卡**；旧的 `weekly-update.widget.html` 已移除。旧定时提示词如果还写 `show_widget`/`read_me`/`weekly-update.widget.html`，以本段为准。需要给用户留入口时，可把脚本输出的 HTML 路径再用 `present_files` 交给宿主查看，但样式仍以脚本生成的文件为准。
-  4. 如果 JSON 校验失败：按脚本报错修正 JSON 后重跑；**不要退化为模型手写长报告、Markdown 伪卡片或 HTML 代码块**。卡片成功生成后，正文最多 2 句（例如“已生成并打开：<路径>”），不重抄卡片内容。
-  5. 卡片内容规则仍适用：最近发布来自现场快照和发布检索；没有已核实发布/无法核验按数据里的状态如实写；不贴 19 款官方全名单、URL 清单、采集日志或内部字段。
+  2. 运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本读取固定模板 `references/weekly-widget.template.html`，生成 `<stateDir>/weekly-cards/weekly-widget-<date>.json`（以及 latest）。这个 JSON 里有 `title`、`widget_code`、`loading_messages`，HTML/CSS 已经完整生成。
+  3. **必须在同一轮调用 `show_widget`，把该 JSON 的三个字段原样作为工具参数**（`title`、`widget_code`、`loading_messages` 不修改），让卡片像普通 WorkBuddy 卡片一样渲染在当前对话里。**不要自动打开浏览器**，也不要改成 `present_files` 文件卡。样式、字段顺序和 HTML 由脚本固定；模型不得自己写/改 HTML 或 CSS，不得把周更做成文字报告。
+  4. 如果当前宿主没有 `show_widget` 或调用失败：明确告诉用户“当前会话无法渲染原生卡片”，然后停止；**不要改用浏览器打开、长报告、Markdown 伪卡片或 HTML 代码块**作为替代。如果 JSON 校验失败，按脚本报错修 JSON 后重跑。
+  5. 卡片成功渲染后，正文最多 2 句；不重抄卡片全文、不贴 19 款官方全名单、URL 清单、采集日志或内部字段。最近发布来自现场快照和发布检索；没有已核实发布/无法核验按数据里的状态如实写。
 - **日常选型卡 `selection-card.widget.html` 和对比卡 `comparison-card.widget.html` 保留用户已认可的原固定配色与 `show_widget` 使用规则，不要改成变量版。**
 - 用户说“以后每周一提醒我”但还没定时间时，只问时间，不要先创建。
 
@@ -188,12 +188,12 @@ python3 scripts/rank_workbuddy.py --scene general --tier upgrade
 - `references/weekly-collection-protocol.md`：周更现场采集流程（先抓来源再总结）
 - `references/weekly-source-registry.json`：固定来源 URL / 搜索词
 - 用户本机 `~/.workbuddy-ai/model-selection-advisor-state/weekly-snapshots/<日期>.json`：每周现场快照（干净安装不含开发者的历史数据）
-- `references/weekly-card.template.html`：周更独立卡的固定 HTML/CSS 模板（只由 `weekly_card.py` 填充）
+- `references/weekly-widget.template.html`：周更原生对话卡的固定 HTML/CSS 片段模板（只由 `weekly_card.py` 填充）
 - `references/weekly-card-data.example.json`：周更内容 JSON 的字段示例（只给结构，不能照抄假数据）
-- `references/runtime-compatibility.md`：为何周更改由脚本渲染、输出路径与验证方式
+- `references/runtime-compatibility.md`：为何样式改由脚本预渲染、宿主限制与验证方式
 - `references/comparison-card.widget.html`：同题对比卡（逐项对比，不只综合分）
 - `references/workbuddy-comparison-evidence-2026-12-25.md`：同题对比的事实底账（只在对比时读）
-- `scripts/weekly_card.py`：周更固定卡渲染器（校验 JSON、生成 HTML、自动打开）
+- `scripts/weekly_card.py`：周更载荷构建器（校验 JSON、生成 `show_widget` 所需 HTML 片段和参数文件）
 - `scripts/query_routes.py`、`scripts/detect_host.py`：检查用的小工具
 
 ## 准确性护栏（v0.5：10 题测试后硬要求）
