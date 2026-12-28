@@ -1,5 +1,14 @@
 # 定时提醒 · 自包含提示词
 
+## v0.19：周更必须出原生可视卡片（2026-12-28 用户 P0）
+
+每周速览的统一形式是 **`show_widget` 渲染的 `references/weekly-update.widget.html` 原生卡片**。2026-12-28 另一台电脑截图显示：运行模型是 **Hy4.1 flash** 时只输出了一篇很长的“来源核验 / 19 款基线”文字，没有出现卡片；本机已验证 **DeepSeek-V4.1-Flash** 调用 `show_widget` 成功并在定时任务里显示卡片。详见 `references/runtime-compatibility.md`。
+
+- 开始周更前确认工具列表有 `show_widget`；建议用户在 **DeepSeek-V4.1-Flash** 下运行周更（不要擅自改模型设置）。旧任务如果用的是其他模型且没有卡片，让用户切到 DeepSeek-V4.1-Flash 再跑；不要假装已经出卡。
+- 采集和填表完成后，**先调用 `show_widget` 出完整卡片，再写正文**。卡片调用成功后正文最多 2–3 句结论，**不重抄卡片内容、不贴来源核验状态、不列 19 款官方全名单、不贴 URL 清单或采集日志**。
+- 如果当前会话没有 `show_widget`，或调用失败/报错：只说明“当前会话没有成功渲染周更卡片，请切到 DeepSeek-V4.1-Flash 重试”并停止。**禁止用长篇文章、Markdown 清单、HTML 代码块代替卡片。**
+- 当前 WorkBuddy 的可视化说明工具是 `widget_guidelines`（旧版叫 `read_me`）；工具列表显示哪个就用哪个，不要因为找不到旧名就放弃 `show_widget`。
+
 ## v0.18 周更必须现场采集（2026-12-28；取代“只读周包”）
 
 周更的每个触发必须走 `references/weekly-collection-protocol.md`，先运行
@@ -15,7 +24,7 @@
 视频模型 / 图片模型 / 数据分析 / 写作 / 编程 / 长文。内容必须包括：
 最近发布了哪些模型、已经能用在哪些平台、哪些可以试。**不要再用日常选型卡那种单首选布局。**
 
-**WorkBuddy `show_widget` 宿主主题契约（2026-12-25 查到）**：不能写死色值/渐变/阴影/字体，必须用宿主变量：
+**WorkBuddy `show_widget` 宿主主题契约（2026-12-25 查到）**：第一次使用先调用 `widget_guidelines(modules=["mockup"])`（旧名 `read_me`）；不能写死色值/渐变/阴影/字体，必须用宿主变量：
 `var(--font-sans)`、`var(--foreground)`、`var(--muted-foreground)`、`var(--background)`、`var(--card)`、`var(--card-foreground)`、
 `var(--muted)`、`var(--border)`、`var(--status-info)`、`var(--status-info-surface)`、`var(--border-radius-lg)` 等；
 不要自造颜色变量。`weekly-update.widget.html` 已是 v0.16 主题变量版。若模型自定义配色/渐变，会被宿主主题规则逼成黑白，
@@ -60,8 +69,10 @@
 3) 读 snapshot 的 addedOfficialModels / removedOfficialModels / modelListChanged / changelogRecent。
    没有新模型也要看这份现场快照，不能看旧 weekly-pack 的 changes:[] 就说“无新发布”。
    任一来源失败或 collectionStatus=partial → 对应写“本周无法核验/未核到”，不能写“无新发布”。
-4) 用 show_widget 渲染 references/weekly-update.widget.html 的「每周模型速览」：最近发布、按类别看六类
-   （图片模型/视频模型/数据分析/写作·资料/编程/长文）、本周可以试试。整页不要分数/百分比/排名；语气像朋友。
+4) 最重要：用 show_widget 渲染 references/weekly-update.widget.html 的「每周模型速览」原生卡片。
+   优先使用 DeepSeek-V4.1-Flash（已验证能出卡）；如果当前没有 show_widget 或调用失败，不要写长报告，只说明需要切换到 DeepSeek-V4.1-Flash 重试。
+   卡片包含最近发布、六类（图片模型/视频模型/数据分析/写作·资料/编程/长文）、本周可以试试；整页不要分数/百分比/排名。
+   卡片成功后再写最多 2–3 句摘要；不要在正文重复贴「来源核验状态」「19 款官方基线」「来源 URL 清单」或采集日志。
 5) 成功后只更新 <stateDir>/last-seen.json 的 lastSeenAt/lastSnapshotDate/lastSnapshotFile；
    weekly-pack.json 是旧手工数据，不要改。不要改任何设置。
 ```

@@ -27,7 +27,7 @@ def main() -> int:
             errors.append(f"missing {rel}")
     skill = (HERE / "SKILL.md").read_text(encoding="utf-8")
     manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.18":
+    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.19":
         errors.append("manifest metadata")
     if not (HERE / "references/last-seen.json").exists():
         errors.append("missing last-seen.json")
@@ -37,6 +37,18 @@ def main() -> int:
         errors.append("SKILL.md frontmatter name")
     if "references/weekly-pack.json" not in skill:
         errors.append("SKILL.md does not point to pack")
+    if "show_widget" not in skill or "weekly-update.widget.html" not in skill:
+        errors.append("SKILL.md must require the native weekly card")
+    if "DeepSeek-V4.1-Flash" not in skill or "先出卡片" not in skill:
+        errors.append("SKILL.md missing verified card model / card-first rule")
+    if "widget_guidelines" not in skill:
+        errors.append("SKILL.md missing current widget guidelines tool name")
+    if not (HERE / "references/weekly-update.widget.html").exists():
+        errors.append("missing references/weekly-update.widget.html")
+    if (HERE / "references/weekly-update-text.md").exists():
+        errors.append("all-text weekly experiment must not ship")
+    if not (HERE / "references/runtime-compatibility.md").exists():
+        errors.append("missing references/runtime-compatibility.md")
     pack = json.loads((HERE / "references/weekly-pack.json").read_text(encoding="utf-8"))
     if pack.get("packVersion") != "2026-W52" or pack.get("rulesetVersion") != "reco-rules-0.2":
         errors.append("pack metadata mismatch")
