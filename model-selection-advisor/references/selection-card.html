@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{本轮标题}} · 模型选型卡</title></head><body style="background:#f3f6fb;margin:0;padding:24px">
+<!-- 这是版式模板，不是推荐。必须用本轮全量候选排名替换所有 {{...}}，不用的行删掉；不得保留占位符。 -->
+<style>
+.msa-card{max-width:760px;margin:0 auto;background:#fff;border-radius:24px;padding:26px 28px 20px;box-shadow:0 10px 28px #23365316;border:1px solid #e5eaf2;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#172033}
+.msa-eyebrow{display:flex;justify-content:space-between;font-size:12px;color:#6b7487;margin-bottom:12px}
+.msa-kicker{font-size:15px;color:#6b7487;margin:0}
+.msa-title{font-size:38px;line-height:1.15;margin:2px 0 4px;letter-spacing:-.01em}
+.msa-sub{font-size:15px;color:#6b7487;margin:0 0 14px}
+.msa-price{font-size:24px;font-weight:800;color:#007c68;margin:0 0 8px}
+.msa-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.msa-pill{font-size:13px;padding:5px 11px;border-radius:99px;background:#e5f6f0;color:#007c68;font-weight:600}
+.msa-rule{height:1px;background:#e5eaf2;margin:14px 0}
+.msa-h{font-size:16px;margin:0 0 8px}
+.msa-row{display:grid;grid-template-columns:148px 1fr 110px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.msa-bar{height:10px;border-radius:99px;background:#edf1f6;overflow:hidden}
+.msa-bar i{display:block;height:100%;border-radius:99px;background:#007c68}
+.msa-val{text-align:right;font-size:13px;color:#6b7487}
+.msa-main{font-weight:700}.msa-main .msa-val{color:#007c68;font-weight:700}
+.msa-lock{color:#8a92a2}.msa-lock .msa-bar i{background:#cbd2de}
+.msa-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}
+.msa-step{border:1px solid #e5eaf2;border-radius:14px;background:#fbfcfe;padding:10px 12px;font-size:13px;line-height:1.5}
+.msa-step b{display:block;margin-bottom:3px}
+.msa-foot{font-size:11px;color:#6b7487;line-height:1.5;margin-top:12px}
+</style>
+<div class="msa-card">
+  <div class="msa-eyebrow"><span>{{本轮年份/周次 + 标注}}</span><span>{{适用范围：平台 + 套餐/地区}}</span></div>
+  <p class="msa-kicker">{{场景小标，例如“今天先用”}}</p>
+  <h1 class="msa-title">{{本轮首选模型}}</h1>
+  <p class="msa-sub">{{一句话为什么是它}}</p>
+  <p class="msa-price">{{按本轮排序算的花费，如“0 积分 · 0.00x”}}</p>
+  <div class="msa-pills"><span class="msa-pill">{{2–4 个真实能力标签}}</span></div>
+  <div class="msa-rule"></div>
+  <h2 class="msa-h">免费推荐榜 <span style="font-size:12px;font-weight:400;color:#6b7487">来自本轮全量候选排名</span></h2>
+  <!-- 以下 2–4 行按本轮排名生成；从全量 19+Gemini4 等候选里选出。没有可靠数据的不要放。 -->
+  <div class="msa-row msa-main"><span>{{候选1}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
+  <div class="msa-row"><span>{{候选2}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
+  <div class="msa-row"><span>{{候选3}}</span><div class="msa-bar"><i style="width:{{宽度}}"></i></div><span class="msa-val">{{倍率或花费}}</span></div>
+  <div class="msa-rule"></div>
+  <h2 class="msa-h">怎么用</h2>
+  <div class="msa-steps">
+    <div class="msa-step"><b>{{步骤 1 标题}}</b>{{步骤 1 一句话}}</div>
+    <div class="msa-step"><b>{{步骤 2 标题}}</b>{{步骤 2 一句话}}</div>
+    <div class="msa-step"><b>{{步骤 3 标题}}</b>{{步骤 3 一句话}}</div>
+  </div>
+  <p class="msa-cta">{{本轮的一句结论 / 何时换}}</p>
+  <div class="msa-foot">{{本轮依据日期、来源和“0.00x 可能限时，以你客户端为准”的提醒}}</div>
+</div>
+
+</body></html>
