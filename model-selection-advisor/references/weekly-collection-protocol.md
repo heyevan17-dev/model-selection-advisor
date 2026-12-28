@@ -35,17 +35,17 @@
    同时看 snapshot 的 `addedOfficialModels` / `removedOfficialModels`（19 官方名单 diff）。
 5. **对比上次**：本机状态目录 `<stateDir>/last-seen.json` 的 `lastSnapshotDate` 到最后成功快照；上次失败的窗口一起查。
    找不到上次快照就注明“无上次记录”，不能编“0 条变化”。
-6. **最后必须出原生卡片**：用 `show_widget` 渲染 `weekly-update.widget.html` 的「每周模型速览」；**先出卡，再写最多 2–3 句正文**，不在正文重复贴「来源核验状态」「19 款官方基线」「来源 URL 清单」或采集日志。已验证能出卡的模型是 DeepSeek-V4.1-Flash；另一台 Hy4.1 flash 的截图没有卡片，不要用长文替代。
+6. **最后必须用固定脚本渲染卡片**：把内容写成 `<stateDir>/weekly-data-<date>.json`（字段见 `weekly-card-data.example.json`），再运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板 `weekly-card.template.html` 生成 `weekly-cards/weekly-card-<date>.html` 和 latest，并尝试打开默认浏览器。**周更样式和呈现完全由这个脚本决定，模型不写 HTML/CSS，也不调用 `show_widget` 来画周更卡。** 最终回复最多 2 句或给生成卡路径，不重抄全文。
    最近发布来自 snapshot 的 `releaseCandidates` 和 model list diff，**不从旧 weekly-pack 的 changes 读**。
    - primary sources 失败 / 没搜到：写“本周未核到（缺来源）”，不能写“本周没有新发布”；
    - 只有所有固定来源都 200 + 搜索完成且没找到，才可写“本周暂无已核实的新发布”；
    - 不说分数/百分比/排名（周更的既有要求）。
-   - 工具列表没有 `show_widget`、或调用失败/报错：停，告诉用户“当前会话没有成功渲染周更卡片，请切到 DeepSeek-V4.1-Flash 重试”，不要改写成长报告或 HTML 代码块。
+   - JSON 校验失败 / 脚本报错：根据报错修 JSON 后重跑；不要改由模型手写 HTML、长报告或 Markdown 伪卡片。若无法产生有效 JSON，就如实说本次卡片生成失败（并给出错误），不要把长文当卡片。
 7. **写回 last-seen**：成功采集/总结后更新
    `lastSeenAt=<date>`, `lastSnapshotDate=<date>`, `lastSnapshotFile=weekly-snapshots/<date>.json`；
    保留原 `lastSeenPackVersion` 只作旧字段，不再拿它判新鲜。
    没有写权限就明确告知，不能假装已写。
-8. 用户可读的小结以周更卡为准；卡片外只留最多 2–3 句，不要贴日志/术语。
+8. 用户可读的小结以脚本生成的 `weekly-card-latest.html` 为准；卡片外只留最多 2 句，不要贴日志/术语。
 
 ## 来源登记（固定清单）
 

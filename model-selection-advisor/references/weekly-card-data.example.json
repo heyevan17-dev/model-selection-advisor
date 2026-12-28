@@ -1,0 +1,58 @@
+{
+  "date": "YYYY-MM-DD",
+  "periodStart": "YYYY-MM-DD",
+  "periodEnd": "YYYY-MM-DD",
+  "headline": "用一句人话写本周最值得知道的事",
+  "summary": "再用两三句说明这条消息和用户有什么关系",
+  "releasesStatus": "confirmed",
+  "releases": [
+    {
+      "name": "模型名",
+      "date": "YYYY-MM-DD",
+      "what": "它能帮人做什么",
+      "record": "已记录 / 本次补录 / 未收录",
+      "where": "WorkBuddy 已上架 / 仅外部发布 / 未核到",
+      "canTry": "不扣积分 / 倍率 / 未核到"
+    }
+  ],
+  "categories": {
+    "image": {
+      "fit": "适合什么图片相关的事；WorkBuddy 不能直接出图就直说",
+      "try": "模型名或未核到",
+      "cost": "不扣积分 / 倍率 / 未核到"
+    },
+    "video": {
+      "fit": "适合什么视频相关的事",
+      "try": "模型名或未核到",
+      "cost": "不扣积分 / 倍率 / 未核到"
+    },
+    "data": {
+      "fit": "适合什么数据整理或分析",
+      "try": "模型名或未核到",
+      "cost": "不扣积分 / 倍率 / 未核到"
+    },
+    "writing": {
+      "fit": "适合什么写作或资料工作",
+      "try": "模型名或未核到",
+      "cost": "不扣积分 / 倍率 / 未核到"
+    },
+    "coding": {
+      "fit": "适合什么编程工作",
+      "try": "模型名或未核到",
+      "cost": "不扣积分 / 倍率 / 未核到"
+    },
+    "longform": {
+      "fit": "适合什么长文或长文件工作",
+      "try": "模型名或未核到",
+      "cost": "不扣积分 / 倍率 / 未核到"
+    }
+  },
+  "tryList": [
+    {
+      "name": "模型名",
+      "cost": "不扣积分 / 倍率 / 未核到",
+      "why": "适合什么活；为什么可以试"
+    }
+  ],
+  "sourceNote": "一句话写哪些官方来源抓取成功；不要贴链接清单或字段名"
+}
