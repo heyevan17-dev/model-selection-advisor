@@ -1,8 +1,10 @@
 # 定时提醒 · 自包含提示词
 
-## v0.22：三张卡统一为固定模板、模型直接调用 `show_widget`（2026-12-28）
+## v0.23：自动任务必须显式调用本技能；三张卡固定模板直出（2026-12-28）
 
 WorkBuddy **只在会话模型调用 `show_widget` 时**才会在对话里渲染原生卡片；Skill 无法绕过这一步直接向对话注入 UI。v0.20 的浏览器打开方式已取消；v0.21 的“脚本生成完整载荷、模型转发”也移除——那没有解决模型是否调用工具，只增加了额外步骤。v0.22 采用更直接的路径：
+
+**自动任务硬要求（v0.23）**：WorkBuddy 的定时任务不会自动继承当前对话的技能上下文。下面可粘贴 prompt 的**第一句必须点名技能**：“请使用 model-selection-advisor 技能（Skill）完成本次「模型选型参谋」每周模型速览；先读 references/scheduling.md、references/card-protocol.md 和 references/weekly-collection-protocol.md。”不要只写“每周出速览”“运行 weekly_collect.py”或“按模板出周更”。创建或修改任务后要读回 prompt，确认包含技能名。
 
 1. 先按 `references/weekly-collection-protocol.md` 现场采集并核对事实，落 `<stateDir>/weekly-snapshots/<date>.json`。
 2. 复制 `references/weekly-update.widget.html` 固定模板，只用 snapshot 已核实的发布、可用性和类别内容替换 `{{...}}`。保留 class、结构、固定栏目和字段顺序；配色/字体可按宿主主题适配；不留占位符。
@@ -44,10 +46,10 @@ WorkBuddy **只在会话模型调用 `show_widget` 时**才会在对话里渲染
 有宿主工具且用户已确认时可创建；否则复制下面这整段到宿主的「定时任务」中：
 
 ```text
-每次定时触发，运行一次「模型选型参谋」每周模型速览。
+请使用 model-selection-advisor 技能（Skill）完成本次「模型选型参谋」每周模型速览；先读 references/scheduling.md、references/card-protocol.md 和 references/weekly-collection-protocol.md。
 范围：<平台 / 国内或国际 / 套餐 / 渠道 / 关注场景>。
 
-请用 model-selection-advisor 技能，按 references/weekly-collection-protocol.md 和 weekly-source-registry.json 做：
+每次定时触发都要先加载并使用 model-selection-advisor 技能，按 references/weekly-collection-protocol.md 和 weekly-source-registry.json 做：
 1) 先运行 python3 scripts/weekly_collect.py --date <YYYY-MM-DD>，现场抓 WorkBuddy 官方 Model 文档、Changelog、定价、Credits、v3/config。
    落到 <stateDir>/weekly-snapshots/<date>.json（带 fetchedAt/URL/sha256/lastUpdated）。
 2) 用可用的搜索/网页阅读查上一周（周一 00:00 到周日 23:59，Asia/Shanghai）的新发布；只看有官方原文 URL+日期的记录，填 snapshot 的

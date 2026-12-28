@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks for the v0.22 fixed-template card Skill."""
+"""Checks for the v0.23 fixed-template card Skill and automation prompts."""
 
 import hashlib
 import json
@@ -63,6 +63,31 @@ def check_rank(copy: Path, errors: list[str]) -> None:
         errors.append("rank shortlist metadata unexpected")
 
 
+def check_automation_invocation(copy: Path, skill: str, errors: list[str]) -> None:
+    phrase = "请使用 model-selection-advisor 技能（Skill）"
+    onboarding = (copy / "references/onboarding.md").read_text(encoding="utf-8")
+    scheduling = (copy / "references/scheduling.md").read_text(encoding="utf-8")
+    rules = (copy / "references/rules.md").read_text(encoding="utf-8")
+    for name, text in (("SKILL.md", skill), ("onboarding.md", onboarding), ("scheduling.md", scheduling), ("rules.md", rules)):
+        if phrase not in text:
+            errors.append(f"{name} missing explicit automation Skill invocation: {phrase}")
+    if "自动任务不会自动继承" not in skill:
+        errors.append("SKILL.md missing why automation must explicitly name the Skill")
+    if "第一句必须点名本技能" not in onboarding or "读回" not in onboarding:
+        errors.append("onboarding.md missing first-sentence/read-back requirement")
+    blocks = re.findall(r"```text\s*\n(.*?)```", scheduling, re.S)
+    weekly_prompt = next((b for b in blocks if "每周模型速览" in b), "")
+    if not weekly_prompt:
+        errors.append("scheduling.md missing copy-paste weekly prompt")
+    else:
+        first = next((line.strip() for line in weekly_prompt.splitlines() if line.strip()), "")
+        if phrase not in first:
+            errors.append("scheduling.md weekly prompt must begin by naming the Skill")
+        for ref in ("references/scheduling.md", "references/card-protocol.md", "references/weekly-collection-protocol.md"):
+            if ref not in first:
+                errors.append(f"scheduling.md weekly prompt first line missing {ref}")
+
+
 def main() -> int:
     errors: list[str] = []
     for rel in (
@@ -82,7 +107,7 @@ def main() -> int:
 
     skill = (HERE / "SKILL.md").read_text(encoding="utf-8")
     manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.22":
+    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.23":
         errors.append("manifest metadata")
     if not (HERE / "references/last-seen.json").exists():
         errors.append("missing last-seen.json")
@@ -182,6 +207,7 @@ def main() -> int:
     )
 
     check_rank(HERE, errors)
+    check_automation_invocation(HERE, skill, errors)
 
     pack = json.loads((HERE / "references/weekly-pack.json").read_text(encoding="utf-8"))
     if pack.get("packVersion") != "2026-W52" or pack.get("rulesetVersion") != "reco-rules-0.2":
