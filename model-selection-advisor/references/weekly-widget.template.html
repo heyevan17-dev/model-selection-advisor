@@ -1,0 +1,75 @@
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.wu-root{font-family:var(--font-sans);color:var(--foreground);max-width:780px;margin:0 auto}
+.wu-shell{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--border-radius-lg);padding:24px 26px 20px}
+.wu-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted-foreground)}
+.wu-hero{padding:14px 0 20px;border-bottom:2px solid var(--status-info)}
+.wu-chip{display:inline-block;margin:0 0 10px;padding:3px 10px;border-radius:99px;background:var(--status-info-surface);color:var(--status-info);font-size:12px}
+.wu-hero h1{font-size:27px;line-height:1.35;font-weight:500;margin:0 0 8px;letter-spacing:-.01em}
+.wu-hero p{font-size:14px;line-height:1.75;color:var(--muted-foreground);margin:0;max-width:66ch}
+.wu-sec{padding:22px 0 0}
+.wu-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.wu-head h2{font-size:18px;font-weight:500;margin:0}
+.wu-head span{font-size:12px;color:var(--muted-foreground)}
+.wu-release{display:grid;gap:10px}
+.wu-card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--border-radius-lg);padding:16px 18px}
+.wu-release .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.wu-release b{font-size:17px;font-weight:500}
+.wu-date{font-size:12px;color:var(--muted-foreground)}
+.wu-release p{font-size:13px;line-height:1.7;margin:5px 0 0;color:var(--foreground)}
+.wu-facts{display:grid;gap:4px;margin-top:10px;font-size:13px;line-height:1.6}
+.wu-facts div{display:grid;grid-template-columns:72px 1fr;gap:10px}
+.wu-facts b{font-weight:500;color:var(--muted-foreground)}
+.wu-facts span{color:var(--foreground)}
+.wu-empty{margin:0;padding:14px 16px;border-radius:var(--border-radius-lg);background:var(--muted);color:var(--muted-foreground);font-size:13px}
+.wu-warn{background:var(--status-warning-surface);color:var(--status-warning);border:1px solid var(--border)}
+.wu-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wu-cat{background:var(--muted);border-radius:var(--border-radius-lg);padding:14px 16px;min-height:126px;display:flex;flex-direction:column}
+.wu-cat .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-foreground)}
+.wu-ico{width:24px;height:24px;border-radius:var(--border-radius-md);background:var(--status-info-surface);color:var(--status-info);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.wu-cat h3{font-size:17px;line-height:1.4;font-weight:500;margin:8px 0 4px}
+.wu-cat p{font-size:13px;line-height:1.65;margin:0 0 10px;color:var(--muted-foreground);flex:1}
+.wu-try{font-size:13px;line-height:1.55;color:var(--status-info);padding-top:8px;border-top:1px solid var(--border)}
+.wu-try span{color:var(--muted-foreground)}
+.wu-list{display:grid;gap:8px}
+.wu-item{display:grid;grid-template-columns:24px 1fr;gap:8px}
+.wu-item .no{font-size:12px;color:var(--muted-foreground);padding-top:2px}
+.wu-item b{font-size:14px;font-weight:500}
+.wu-item span{display:block;font-size:13px;line-height:1.65;color:var(--muted-foreground)}
+.wu-note{font-size:12px;line-height:1.65;color:var(--muted-foreground);margin:10px 0 0}
+.wu-foot{font-size:11px;line-height:1.7;color:var(--muted-foreground);border-top:1px solid var(--border);margin-top:22px;padding-top:10px}
+@media(max-width:640px){.wu-cats{grid-template-columns:1fr}.wu-hero h1{font-size:23px}.wu-shell{padding:20px 18px 16px}}
+</style>
+<div class="wu-root">
+  <h2 class="sr-only">{{SR_ONLY}}</h2>
+  <div class="wu-shell">
+    <div class="wu-meta">
+      <span>WorkBuddy 每周模型速览</span>
+      <span>{{WEEK_LABEL}}</span>
+    </div>
+    <header class="wu-hero">
+      <span class="wu-chip">{{PERIOD_LABEL}}</span>
+      <h1>{{HEADLINE}}</h1>
+      <p>{{SUMMARY}}</p>
+    </header>
+    <section class="wu-sec">
+      <div class="wu-head"><h2>最近发布</h2><span>{{RELEASE_SUBTITLE}}</span></div>
+      <div class="wu-release">
+{{RELEASES_HTML}}
+      </div>
+    </section>
+    <section class="wu-sec">
+      <div class="wu-head"><h2>按类别看</h2><span>按你正在做的事找</span></div>
+      <div class="wu-cats">
+{{CATEGORIES_HTML}}
+      </div>
+    </section>
+    <section class="wu-sec">
+      <div class="wu-head"><h2>本周可以试试</h2><span>不是让你马上换主选</span></div>
+      <div class="wu-list">
+{{TRIES_HTML}}
+      </div>
+    </section>
+    <div class="wu-foot">{{FOOTNOTE}}</div>
+  </div>
+</div>

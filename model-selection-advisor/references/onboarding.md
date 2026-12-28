@@ -1,4 +1,4 @@
-# 客户首次安装 / 自动周更配置引导（v0.20）
+# 客户首次安装 / 自动周更配置引导（v0.21）
 
 1. 安装 zip（或复制目录）到 WorkBuddy 技能目录：`~/.workbuddy-ai/skills/model-selection-advisor/`。
 2. 新开对话说：“用 model-selection-advisor 帮我设每周自动周更。”
@@ -9,8 +9,8 @@
    官方 Model/Changelog/定价/积分页 → `~/.workbuddy-ai/model-selection-advisor-state/weekly-snapshots/<date>.json`；
    然后用搜索补上一周 `releaseCandidates`，把内容写成 `<stateDir>/weekly-data-<date>.json`。
 5. 运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板生成
-   `weekly-cards/weekly-card-<date>.html` 与 `weekly-card-latest.html`，并在默认浏览器打开。**周更卡片样式由这个脚本决定，不依赖会话模型。**
+   `weekly-cards/weekly-widget-<date>.json` 载荷；Agent 随后把它里面的 `title`/`widget_code`/`loading_messages` 原样交给 `show_widget`，在**当前对话里**渲染。**周更卡片样式由脚本决定，不由模型生成。**
 6. 可验证：WorkBuddy 定时任务页能看到“每周一 09:00（或用户选的时间）下次执行”，
-   状态目录出现 `weekly-snapshots/<date>.json`、`weekly-data-<date>.json`、`weekly-cards/weekly-card-latest.html` 与 `last-seen.json`，并且浏览器里出现固定样式的可视卡片。
-7. 如果只看到长文字、没有 HTML 卡片：说明本次没有成功运行 `weekly_card.py`，让 Agent 检查脚本报错/JSON；不能用模型自写长报告或 `show_widget` 当替代。
+   状态目录出现 `weekly-snapshots/<date>.json`、`weekly-data-<date>.json`、`weekly-cards/weekly-widget-latest.json` 与 `last-seen.json`，并且**当前对话里**出现固定样式的可视卡片。
+7. 没有 `show_widget`（或调用失败）时，Skill 只能告知无法在对话内渲染；不会改开浏览器或改用文字长报告。WorkBuddy 的对话内卡片必须由会话模型发起 `show_widget`，这是宿主限制。
 8. 换电脑/重置工作区：状态目录是本机的；没有上一期快照就从官方 Model 页现场抓，不能编“0 条变化”。

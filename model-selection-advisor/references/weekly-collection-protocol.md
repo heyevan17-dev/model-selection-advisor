@@ -35,17 +35,17 @@
    同时看 snapshot 的 `addedOfficialModels` / `removedOfficialModels`（19 官方名单 diff）。
 5. **对比上次**：本机状态目录 `<stateDir>/last-seen.json` 的 `lastSnapshotDate` 到最后成功快照；上次失败的窗口一起查。
    找不到上次快照就注明“无上次记录”，不能编“0 条变化”。
-6. **最后必须用固定脚本渲染卡片**：把内容写成 `<stateDir>/weekly-data-<date>.json`（字段见 `weekly-card-data.example.json`），再运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板 `weekly-card.template.html` 生成 `weekly-cards/weekly-card-<date>.html` 和 latest，并尝试打开默认浏览器。**周更样式和呈现完全由这个脚本决定，模型不写 HTML/CSS，也不调用 `show_widget` 来画周更卡。** 最终回复最多 2 句或给生成卡路径，不重抄全文。
+6. **最后必须用固定脚本生成、再调用 `show_widget` 渲染**：把内容写成 `<stateDir>/weekly-data-<date>.json`（字段见 `weekly-card-data.example.json`），运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板 `weekly-widget.template.html` 生成 `weekly-cards/weekly-widget-<date>.json`（含 `title`/`widget_code`/`loading_messages`）。**在同一轮把这三个字段原样传给 `show_widget`，让卡片像普通 WorkBuddy 卡片一样渲染在对话里。** 不写 HTML/CSS，不自动开浏览器，也不把周更写成文字报告。
    最近发布来自 snapshot 的 `releaseCandidates` 和 model list diff，**不从旧 weekly-pack 的 changes 读**。
    - primary sources 失败 / 没搜到：写“本周未核到（缺来源）”，不能写“本周没有新发布”；
    - 只有所有固定来源都 200 + 搜索完成且没找到，才可写“本周暂无已核实的新发布”；
    - 不说分数/百分比/排名（周更的既有要求）。
-   - JSON 校验失败 / 脚本报错：根据报错修 JSON 后重跑；不要改由模型手写 HTML、长报告或 Markdown 伪卡片。若无法产生有效 JSON，就如实说本次卡片生成失败（并给出错误），不要把长文当卡片。
+   - JSON 校验失败 / 脚本报错：根据报错修 JSON 后重跑；不要改由模型手写 HTML、长报告或 Markdown 伪卡片。若宿主没有 `show_widget` 或调用失败，就如实说本次无法在对话内渲染卡片并给出错误，不要换成浏览器或长文。
 7. **写回 last-seen**：成功采集/总结后更新
    `lastSeenAt=<date>`, `lastSnapshotDate=<date>`, `lastSnapshotFile=weekly-snapshots/<date>.json`；
    保留原 `lastSeenPackVersion` 只作旧字段，不再拿它判新鲜。
    没有写权限就明确告知，不能假装已写。
-8. 用户可读的小结以脚本生成的 `weekly-card-latest.html` 为准；卡片外只留最多 2 句，不要贴日志/术语。
+8. 用户可读的小结以对话内 `show_widget` 渲染的卡片为准；卡片外只留最多 2 句，不要贴日志/术语。
 
 ## 来源登记（固定清单）
 

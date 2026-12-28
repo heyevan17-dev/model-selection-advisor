@@ -1,16 +1,18 @@
 # 定时提醒 · 自包含提示词
 
-## v0.20：周更卡由固定脚本渲染（2026-12-28；不再由模型画卡）
+## v0.21：对话内原生卡，模型只转交固定载荷（2026-12-28）
 
-周更样式不能取决于会话模型。v0.19 的 `show_widget` 方案需要模型自己调用宿主工具；不同模型可能不调用或调用失败，导致一台电脑是卡片、另一台是长文字。v0.20 起把**样式和显示移出模型**：
+WorkBuddy **只在会话模型调用 `show_widget` 时**才会在对话里渲染原生卡片；Skill 无法绕过这一步直接向对话注入 UI。v0.20 的“本地 HTML + 浏览器打开”不是用户要的形式，已取消。
+
+v0.21 把**样式与渲染内容**完全前置到脚本；模型只做内容 JSON 和工具转交：
 
 1. 模型只写结构化内容 JSON：`<stateDir>/weekly-data-<date>.json`，键见 `references/weekly-card-data.example.json`。
-2. 运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板 `references/weekly-card.template.html` 生成 `weekly-cards/weekly-card-<date>.html` 和 `weekly-cards/weekly-card-latest.html`，并尝试在现代默认浏览器打开卡片。
-3. **不要调用 `show_widget` 来生成周更卡，不要手写/改写 HTML/CSS，不要用长篇文字代替。** 旧定时提示词里的 `show_widget`、`read_me`、`weekly-update.widget.html` 都已废弃，以本节为准。
-4. 如果 JSON 校验失败，按报错改 JSON 再运行脚本；不要退回模型自写长报告。渲染成功后，最终回复最多 2 句（例如“已生成并打开：<路径>”），不重抄卡片全文。
-5. 工具里有 `present_files` 时，可把生成的 HTML 路径交给宿主，方便在 WorkBuddy 里打开同一张卡；但不管它是否成功，`weekly_card.py` 已经生成了固定卡片并尝试在浏览器打开。样式始终以脚本生成的 HTML 为准。
+2. 运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板 `references/weekly-widget.template.html` 生成 `<stateDir>/weekly-cards/weekly-widget-<date>.json`（以及 latest），其中 `title`、`widget_code`、`loading_messages` 已是可直接调用的完整载荷。
+3. **在同一轮调用 `show_widget`，把载荷中的 `title`、`widget_code`、`loading_messages` 原样传入。** 不修改 `widget_code`，不自行写 HTML/CSS；不使用浏览器、不把 HTML 存成文件卡替代、不把周更写成长篇报告。
+4. 如果 JSON 校验失败，按报错改 JSON 再运行脚本。若当前宿主没有 `show_widget` 或调用失败：明确告诉用户“当前会话无法渲染原生卡片”并停止，**不要用浏览器、文字清单、Markdown 伪卡片或 HTML 代码块替代**。
+5. 卡片渲染成功后，最终回复最多 2 句；不重抄卡片全文、不贴 19 款全名单或采集日志。
 
-**为什么这样能保证样式一致**：卡片模板、CSS、排版、字段校验和显示路径都在仓库里，由 Python 脚本执行；模型只提供纯文本内容字段。换模型只可能影响文案/检索质量，不会再出现“A 模型有卡片、B 模型没有卡片”或卡片样式不同。
+**一致性保证**：卡片模板、CSS、字段顺序、转义与最终 `widget_code` 都在脚本中固定；不同模型只提供文字内容并转交同一个载荷，**不再由模型决定卡片样式**。宿主限制是：若模型完全不调用 `show_widget`，任何 Skill 都无法在对话里强制插入卡片；遇到这种情况必须明说无法渲染，绝不自作主张换版式。
 
 ## v0.18 起的现场采集（继续有效）
 
@@ -72,8 +74,8 @@
    任一来源失败或 collectionStatus=partial → 按无法完整核验处理，不能写“无新发布”。
 4) 把周更内容写成 <stateDir>/weekly-data-<date>.json（结构见 references/weekly-card-data.example.json，字段值全是普通文字）。
    然后运行 python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json。
-   卡片由该脚本用固定模板生成并自动打开；你不要调用 show_widget，不要自己写 HTML/CSS，不要用长报告替代。
-   最后回复最多 2 句（例如已生成并打开的卡片路径）。如 present_files 可用，可把生成的 HTML 路径交给它以便在 WorkBuddy 中查看。
+   然后读取脚本生成的 <stateDir>/weekly-cards/weekly-widget-<date>.json，把 title、widget_code、loading_messages 三个字段原样传给 show_widget（不要再改 HTML/CSS）。
+   不要用浏览器打开本地文件，不要用长报告或 Markdown 伪卡片替代。卡片渲染成功后只回复最多 2 句。
 5) 成功后只更新 <stateDir>/last-seen.json 的 lastSeenAt/lastSnapshotDate/lastSnapshotFile；
    weekly-pack.json 是旧手工数据，不要改。不要改任何设置。
 ```

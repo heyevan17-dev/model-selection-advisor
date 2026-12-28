@@ -1,4 +1,4 @@
-# 规则速查 · Skill v0.20（2026-12-28）
+# 规则速查 · Skill v0.21（2026-12-28）
 
 - **主线：当前只做 WorkBuddy 单平台。** 只推荐、不改设置；不声称“已切换”。
 - **用户当前界面 > 官方目录 > weekly-pack > 旧文档。** 用户说界面长什么样就按它。WorkBuddy 是当前唯一主平台。
@@ -10,9 +10,9 @@
 - **质量门槛**只用于“这个方向够不够做”，不是唯一买点：通用/分析/专业按用户场景；没有证据就只能说未核到（不能写成差）。
 - **不知道选哪个**：必须调用 `AskUserQuestion` 交互工具，1 题、2–4 个带说明的选项、`multiSelect:false`；最多 3 轮、每轮 1 题；绝不在正文写 A/B/C/D。用户选“没想好先给默认”就直接给默认。用户已经说了场景就不问。
 - **日常可视卡**：日常选型卡和对比卡保留用户已认可的原固定配色与原 `show_widget` 使用规则，不要改成变量版。
-- **周更样式不依赖模型（v0.20）**：周更卡只能由 `scripts/weekly_card.py` 用固定 `weekly-card.template.html` 渲染。模型只写 `weekly-data-<date>.json`（字段见示例），再运行脚本；不要调用 `show_widget` 画周更卡，不手写/改写 HTML/CSS，不用长文、Markdown 伪卡片或代码块替代。换任何模型都用同一脚本、同一模板、同一打开方式。
+- **周更对话内卡片（v0.21）**：`scripts/weekly_card.py` 用固定 `weekly-widget.template.html` 生成完整 `show_widget` 载荷（`title`/`widget_code`/`loading_messages`）；模型只写 `weekly-data-<date>.json`、运行脚本并原样转交载荷给 `show_widget`。不手写/改写 HTML/CSS；不用浏览器打开、present_files 文件卡、长文或 Markdown 伪卡片替代。样式由脚本固定，任何模型都用同一模板。
 - **同题对比**：用 `comparison-card.widget.html` 的轻量两列式（综合条 + 花费/能听能看/写代码/做资料/写作/长文件/现在能选吗）。不能只有综合分或只夸一方；只有双方同项都有成绩才能说谁胜；没核到写“未核到”。
-- **周更**：先按 `weekly-collection-protocol.md` 现场采集：运行 `weekly_collect.py` 抓 WorkBuddy 官方 Model/Changelog/定价/Credits → 落用户本机快照 → 搜索上一周新发布 → 对比上次。不许把旧周包 `changes:[]` 当作“没有新发布”。再写 `<stateDir>/weekly-data-<date>.json` 并运行 `weekly_card.py`，生成/打开固定「每周模型速览」HTML 卡：最近发布 + 六类（图片、视频、数据分析、写作/资料、编程、长文）+ 本周可以试试。卡片外最多 2 句。**不要任何分数/百分比/排名**；不贴 19 款全名单、URL 清单或采集日志。JSON 不合法就按脚本报错修数据，不要改用模型自画卡或长报告。
+- **周更**：先按 `weekly-collection-protocol.md` 现场采集：运行 `weekly_collect.py` 抓 WorkBuddy 官方 Model/Changelog/定价/Credits → 落用户本机快照 → 搜索上一周新发布 → 对比上次。不许把旧周包 `changes:[]` 当作“没有新发布”。再写 `<stateDir>/weekly-data-<date>.json`、运行 `weekly_card.py` 生成载荷，并原样调用 `show_widget` 渲染进对话：最近发布 + 六类（图片、视频、数据分析、写作/资料、编程、长文）+ 本周可以试试。卡片外最多 2 句。**不要任何分数/百分比/排名**；不贴 19 款全名单、URL 清单或采集日志。JSON 不合法按脚本报错修数据；没有 `show_widget` 就如实说无法渲染，不要改用浏览器或长报告。
 - **WorkBuddy 没有生图/生视频入口**（2026-12-25 用户实机确认）。做效果图：只能看参考图、写清要求；真正出图要另找工具，不编工具名/价。绝不提旧入口。
 - **豆包工作手动切换未知**：只说可能自动匹配，不叫用户切模型；不冒充平台内推荐。
 - **稳定性**：默认无需更换；新模型先观察；促销/限免不换主推。首版 W52 无上版可比，不得编变化。
