@@ -1,0 +1,46 @@
+<!-- v0.14 对比卡：退回用户图1的轻量样式：一块综合能力条形 + 一张两列对照。不要顶部 verdict 胶囊/彩色矩阵。 -->
+<style>
+.cmp-wrap{max-width:780px;margin:0 auto;background:#fff;border:1px solid #e5eaf2;border-radius:22px;padding:24px 26px 18px;box-shadow:0 10px 28px #23365316;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#172033}
+.cmp-eyebrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#6b7487}
+.cmp-title{font-size:30px;line-height:1.2;margin:8px 0 14px}
+.cmp-h{font-size:17px;margin:0 0 10px}
+.cmp-bars{display:grid;gap:8px;margin:0 0 12px}
+.cmp-bar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.cmp-track{height:10px;border-radius:99px;background:#edf1f6;overflow:hidden}
+.cmp-track i{display:block;height:100%;border-radius:99px}
+.cmp-a i{background:#3276d8}.cmp-b i{background:#0b9c77}
+.cmp-score{text-align:right;font-weight:800}.cmp-a .cmp-score{color:#245ba7}.cmp-b .cmp-score{color:#007c68}
+.cmp-rule{height:1px;background:#e5eaf2;margin:16px 0}
+.cmp-grid{display:grid;grid-template-columns:98px minmax(0,1fr) minmax(0,1fr);gap:6px 12px;font-size:14px;line-height:1.5}
+.cmp-grid .k{color:#6b7487}
+.cmp-model{font-weight:800;display:flex;align-items:center;gap:6px}
+.cmp-dot{width:9px;height:9px;border-radius:99px;display:inline-block}
+.cmp-dot.a{background:#3276d8}.cmp-dot.b{background:#0b9c77}
+.cmp-none{color:#806000}
+.cmp-foot{font-size:11px;color:#6b7487;line-height:1.5;margin-top:14px}
+</style>
+<div class="cmp-wrap">
+  <div class="cmp-eyebrow"><span>{{日期}} · {{核对的资料版本}}</span><span>{{平台}}</span></div>
+  <h1 class="cmp-title">{{A}} 比 {{B}} 强在哪</h1>
+
+  <h2 class="cmp-h">综合能力（同一套公开测试）</h2>
+  <div class="cmp-bars">
+    <div class="cmp-bar-row cmp-a"><span>{{A}}</span><div class="cmp-track"><i style="width:{{A 相对宽度}}"></i></div><span class="cmp-score">{{A 分数}}</span></div>
+    <div class="cmp-bar-row cmp-b"><span>{{B}}</span><div class="cmp-track"><i style="width:{{B 相对宽度}}"></i></div><span class="cmp-score">{{B 分数}}</span></div>
+  </div>
+  <div class="cmp-rule"></div>
+
+  <!-- 只放 5–7 行普通人能懂的对照；不要 verdict 胶囊、不要多彩矩阵。
+       同一项只有一方有成绩 → 两边都写“未核到同项”，不要算谁赢；花费不能算能力胜利。 -->
+  <div class="cmp-grid">
+    <div class="k">看什么</div><div class="cmp-model"><i class="cmp-dot a"></i>{{A}}</div><div class="cmp-model"><i class="cmp-dot b"></i>{{B}}</div>
+    <div class="k">花费</div><div>{{A 花费/能不能选}}</div><div>{{B 花费/能不能选}}</div>
+    <div class="k">能听能看</div><div>{{A 支持的输入 + 视频方式}}</div><div>{{B 支持的输入 + 视频方式}}</div>
+    <div class="k">写代码</div><div>{{A 同项成绩}}</div><div>{{B 同项成绩}}</div>
+    <div class="k">做资料 / 分析</div><div>{{A 同项成绩}}</div><div>{{B 同项成绩}}</div>
+    <div class="k">写作</div><div>{{A 同项成绩}}</div><div>{{B 同项成绩}}</div>
+    <div class="k">长文件</div><div>{{A 能读多长}}</div><div>{{B 能读多长}}</div>
+    <div class="k">现在能选吗</div><div>{{A 当前是否可选/是否需要升级}}</div><div>{{B 当前是否可选}}</div>
+  </div>
+  <div class="cmp-foot">{{来源和日期}} · 只有双方都有同项结果的才直接比；没核到写“未核到”，不是差。 · 0.00x 可能限时，以客户端为准。</div>
+</div>
