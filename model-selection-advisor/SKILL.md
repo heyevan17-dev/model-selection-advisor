@@ -1,10 +1,10 @@
 ---
 name: model-selection-advisor
 description: 模型选型参谋（只推荐，不改设置）。像一个懂行的朋友，按用户所在平台、当前可选模型和真实花费，帮不懂 AI 的普通用户选一个“现在先用哪个”，并说清什么时候换。
-version: 0.23
+version: 0.24
 ---
 
-# 模型选型参谋 · Skill v0.23
+# 模型选型参谋 · Skill v0.24
 
 > **最高优先级（口吻指令之前，排名之前）：** 用户原话明确说“我不知道选哪个 / 我没想好 / 你帮我决定”时，
 > **必须调用 WorkBuddy 内置的 `AskUserQuestion` 工具弹出可点选项**（调用格式见 `references/ask-user-question.md`）；
@@ -160,7 +160,7 @@ python3 scripts/rank_workbuddy.py --scene general --tier upgrade
 1. WorkBuddy 的定时任务目前需要选「允许完全访问」（可读写本机文件、联网、运行命令）；需要用户自己确认授权，不能代勾。
 2. 每周状态存在用户本机 `~/.workbuddy-ai/model-selection-advisor-state/`（快照、last-seen），不在云端；升级 Skill 不会覆盖（如被更换路径，脚本会打印 stateDir）。
 3. 周更按统一卡片协议：先用 weekly_collect.py 抓官方 Model/Changelog/定价/积分，搜索上一周新发布，落 snapshot、对比；再复制 `references/weekly-update.widget.html`，用已核事实替换占位符，并直接调用 `show_widget` 渲染进当前对话。结构固定，模型只填内容并调用工具。
-4. **定时任务必须显式点名技能**：自动任务不会自动继承当前对话的技能上下文。创建或修改 WorkBuddy 定时任务时，任务的 prompt **第一句必须写**“请使用 model-selection-advisor 技能（Skill）完成本次「模型选型参谋」每周模型速览”，并让未来每次运行先读本 Skill 的 `references/scheduling.md`、`references/card-protocol.md` 和 `references/weekly-collection-protocol.md`。只写“每周出速览”“运行 weekly_collect.py”或“按模板出周更”不够。创建后要读回任务 prompt，确认其中出现 `model-selection-advisor 技能`；缺少就修正后再确认已创建。
+4. **自动任务的用户可见 prompt 只写三句（v0.24）**：自动任务不会自动继承当前对话的技能上下文。第一句必须写“请使用 model-selection-advisor 技能，给我做本周的「每周模型速览」”；第二句只写适用范围；第三句写“请按技能里的周更流程执行，把结果直接显示在当前对话里”。标准模板在 `references/scheduling.md` 顶部。**不要把文件路径、脚本名、模板名、`show_widget`、命令或内部步骤写进用户可见 prompt**；Skill 被调用后会自己读取内部文件。创建/修改后读回任务 prompt：必须简短、首句含技能名、没有技术路径。
 用户要能改时间/暂停：在 WorkBuddy 定时任务里改/停；不能谎称已改。
 可用 `references/onboarding.md` 的步骤；用户没工具就给可粘贴 prompt。
 ## 提醒（只在用户提出时）
@@ -169,7 +169,7 @@ python3 scripts/rank_workbuddy.py --scene general --tier upgrade
 - 用户确认后，如果宿主有定时任务工具，就帮他创建，并在界面里确认；没有工具就把一段可复制的提醒
   话给他。不能谎称“已设置”。
 - 提醒内容要自包含（见 `references/scheduling.md`）；可改时间、可暂停、可删。怎么改/停要直接说。
-- **自动任务提示词必须点名 Skill（v0.23）**：不能只写“每周出模型速览”或“跑 weekly_collect.py”。第一句必须写“请使用 model-selection-advisor 技能（Skill）完成本次「模型选型参谋」每周模型速览”，并让任务每次先读 `references/scheduling.md`、`references/card-protocol.md`、`references/weekly-collection-protocol.md`；否则自动任务不会加载本技能。创建后读回 prompt 核对。
+- **自动任务提示词只给用户看三句（v0.24）**：第一句点名 `model-selection-advisor 技能`，第二句写范围，第三句让技能按周更流程执行并把结果显示在对话里；所有路径、命令、模板和 `show_widget` 都留在 Skill 内部，不写进用户可见 prompt。创建后读回核对。
 - **每周自动提醒是「模型动态内容」，不是日常选型卡（2026-12-25 用户 P1）**：**必须先按 `references/weekly-collection-protocol.md` 现场采集，再总结**（2026-12-28 v0.18）：运行 `scripts/weekly_collect.py` 抓官方页 → 落 snapshot → 搜索上一周新发布 → 对比上次 → 出周更。**不许把旧 weekly-pack 的 changes:[] 当“无新发布”。** 必须读 `references/scheduling.md`。内容按六类（图片 / 视频 / 数据分析 / 写作·资料 / 编程 / 长文）、最近发布、本周可以试写；**不要评分/分数/百分比/排名**。
 - **v0.22 三张卡统一为“固定模板 + 模型直接 `show_widget`”**：日常、对比、周更都按 `references/card-protocol.md` 直接调用；不预生成载荷、不写临时卡片脚本。模型只填当轮事实和调用工具，不重画 CSS/结构。
   - 周更：先按 `references/weekly-collection-protocol.md` 现场采集；然后复制 `references/weekly-update.widget.html`，只用 snapshot 里已核实的发布/可用性填占位符，直接调用 `show_widget`。没有 `show_widget` 或调用失败，就说明无法渲染并停止；不用浏览器、长文或代码块替代。
