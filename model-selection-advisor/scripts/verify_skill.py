@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks for the v0.23 fixed-template card Skill and automation prompts."""
+"""Checks for the v0.24 fixed-template card Skill and concise automation prompts."""
 
 import hashlib
 import json
@@ -64,28 +64,41 @@ def check_rank(copy: Path, errors: list[str]) -> None:
 
 
 def check_automation_invocation(copy: Path, skill: str, errors: list[str]) -> None:
-    phrase = "请使用 model-selection-advisor 技能（Skill）"
+    phrase = "请使用 model-selection-advisor 技能"
     onboarding = (copy / "references/onboarding.md").read_text(encoding="utf-8")
     scheduling = (copy / "references/scheduling.md").read_text(encoding="utf-8")
     rules = (copy / "references/rules.md").read_text(encoding="utf-8")
     for name, text in (("SKILL.md", skill), ("onboarding.md", onboarding), ("scheduling.md", scheduling), ("rules.md", rules)):
         if phrase not in text:
             errors.append(f"{name} missing explicit automation Skill invocation: {phrase}")
-    if "自动任务不会自动继承" not in skill:
+    if "自动任务不会自动继承" not in skill or "用户可见 prompt" not in skill:
         errors.append("SKILL.md missing why automation must explicitly name the Skill")
-    if "第一句必须点名本技能" not in onboarding or "读回" not in onboarding:
+    if "第一句必须点名" not in onboarding or "读回" not in onboarding:
         errors.append("onboarding.md missing first-sentence/read-back requirement")
     blocks = re.findall(r"```text\s*\n(.*?)```", scheduling, re.S)
     weekly_prompt = next((b for b in blocks if "每周模型速览" in b), "")
     if not weekly_prompt:
         errors.append("scheduling.md missing copy-paste weekly prompt")
     else:
-        first = next((line.strip() for line in weekly_prompt.splitlines() if line.strip()), "")
+        lines = [line.strip() for line in weekly_prompt.splitlines() if line.strip()]
+        first = lines[0] if lines else ""
         if phrase not in first:
             errors.append("scheduling.md weekly prompt must begin by naming the Skill")
-        for ref in ("references/scheduling.md", "references/card-protocol.md", "references/weekly-collection-protocol.md"):
-            if ref not in first:
-                errors.append(f"scheduling.md weekly prompt first line missing {ref}")
+        if len(lines) != 3:
+            errors.append(f"scheduling.md user-visible prompt should be 3 lines, got {len(lines)}")
+        if len(weekly_prompt) > 400:
+            errors.append(f"scheduling.md user-visible prompt too long ({len(weekly_prompt)} chars)")
+        if "范围：" not in (lines[1] if len(lines) > 1 else ""):
+            errors.append("scheduling.md user-visible prompt second line must give 范围")
+        if "按技能里的周更流程" not in (lines[2] if len(lines) > 2 else ""):
+            errors.append("scheduling.md user-visible prompt third line must refer to the Skill workflow")
+        for banned in (
+            "references/", "scripts/", ".py", ".md", ".html", "show_widget", "weekly_collect",
+            "weekly-update", "skill", "技能目录", "状态目录", "/Users/", "~/. ", "snapshot",
+            "releaseCandidates", "Changelog", "v3/config", "Credits", "show_widget",
+        ):
+            if banned.lower() in weekly_prompt.lower():
+                errors.append(f"scheduling.md user-visible prompt contains internal detail: {banned}")
 
 
 def main() -> int:
@@ -107,7 +120,7 @@ def main() -> int:
 
     skill = (HERE / "SKILL.md").read_text(encoding="utf-8")
     manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.23":
+    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.24":
         errors.append("manifest metadata")
     if not (HERE / "references/last-seen.json").exists():
         errors.append("missing last-seen.json")
