@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "weekly-source-registry/1",
+  "updatedAt": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "scope": "WorkBuddy 国内版",
+  "fixedSources": [
+    {"id": "workbuddy-model-docs", "authority": "official", "url": "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model", "use": "官方模型名单、一句描述、页面 lastUpdated", "field": "officialModels"},
+    {"id": "workbuddy-changelog", "authority": "official", "url": "https://www.codebuddy.cn/docs/workbuddy/Changelog", "use": "最新版本与日期；是否提到模型/功能变化", "field": "changelogRecent"},
+    {"id": "workbuddy-pricing", "authority": "official", "url": "https://www.workbuddy.cn/pricing", "use": "套餐/价格页面是否变化（sha256）", "field": "pricing"},
+    {"id": "workbuddy-credits", "authority": "official", "url": "https://www.codebuddy.cn/docs/workbuddy/Credits", "use": "积分规则页面是否变化", "field": "credits"},
+    {"id": "workbuddy-v3-config", "authority": "official-clientside", "url": "https://copilot.tencent.com/v3/config", "use": "有条件：已登录宿主返回 data.models[].credits；无登录=models:null → auth_required，不猜", "field": "clientConfig"},
+    {"id": "artificialanalysis-articles", "authority": "independent", "url": "https://artificialanalysis.ai/articles", "use": "找上周的模型评测/发布日期线索；要打开文章确认"},
+    {"id": "artificialanalysis-models", "authority": "independent", "url": "https://artificialanalysis.ai/models", "use": "模型存在性/质量参考"}
+  ],
+  "discoveryQueries": [
+    "WorkBuddy 新模型 上线 {last-week-range}",
+    "AI 大模型 发布 {last-week-range}",
+    "site:artificialanalysis.ai/articles {last-week-month}",
+    "site:openai.com {last-week-range} model",
+    "site:anthropic.com/news {last-week-range}",
+    "site:kimi.com/blog {last-week-month}"
+  ],
+  "truthRules": [
+    "官方 WorkBuddy 页面 > 外部公告；外部公告不证明 WorkBuddy 已上架",
+    "搜索/新闻仅作线索，必须记录原文 URL 和日期",
+    "weekly-pack.json 的 changes:[] 是旧手工输入，不是‘没有新闻’的证据",
+    "未抓取到就写 未核到，绝不能写 无新发布",
+    "releaseCandidates 中未经原文确认的条目不写"
+  ]
+}

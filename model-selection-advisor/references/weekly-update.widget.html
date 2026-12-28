@@ -1,0 +1,57 @@
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.wu-root{font-family:var(--font-sans);color:var(--foreground);max-width:760px;margin:0 auto}
+.wu-meta{font-size:12px;color:var(--muted-foreground)} .wu-hero{padding:2px 0 18px;border-bottom:2px solid var(--status-info)}
+.wu-hero h1{font-size:27px;line-height:1.3;font-weight:500;margin:10px 0 8px;letter-spacing:-.01em}.wu-hero p{font-size:14px;line-height:1.65;color:var(--muted-foreground);margin:0;max-width:62ch}
+.wu-chip{display:inline-block;margin-top:14px;padding:3px 10px;border-radius:99px;background:var(--status-info-surface);color:var(--status-info);font-size:12px}
+.wu-sec{padding:20px 0 0}.wu-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}.wu-head h2{font-size:18px;font-weight:500;margin:0}.wu-head span{font-size:12px;color:var(--muted-foreground)}
+.wu-card{background:var(--card);color:var(--card-foreground);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:16px 18px}
+.wu-release{display:grid;gap:10px}.wu-release .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}.wu-release b{font-size:18px;font-weight:500}.wu-release p{font-size:13px;line-height:1.6;margin:4px 0 0;color:var(--muted-foreground)}
+.wu-facts{display:grid;gap:4px;margin-top:10px;font-size:13px;line-height:1.55}.wu-facts div{display:grid;grid-template-columns:72px 1fr;gap:8px}.wu-facts b{font-weight:500;color:var(--muted-foreground)}
+.wu-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wu-cat{background:var(--muted);border-radius:var(--border-radius-lg);padding:15px 16px;min-height:122px;display:flex;flex-direction:column}
+.wu-cat .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-foreground)}.wu-ico{width:24px;height:24px;border-radius:var(--border-radius-md);background:var(--status-info-surface);color:var(--status-info);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.wu-cat h3{font-size:17px;line-height:1.35;font-weight:500;margin:8px 0 4px}.wu-cat p{font-size:13px;line-height:1.6;color:var(--muted-foreground);margin:0 0 10px;flex:1}.wu-try{font-size:13px;line-height:1.5;color:var(--status-info);padding-top:8px;border-top:0.5px solid var(--border)}
+.wu-list{display:grid;gap:8px}.wu-item{display:grid;grid-template-columns:24px 1fr;gap:8px}.wu-item .no{font-size:12px;color:var(--muted-foreground);padding-top:2px}.wu-item b{font-size:14px;font-weight:500}.wu-item span{display:block;font-size:13px;line-height:1.55;color:var(--muted-foreground)}
+.wu-note{font-size:12px;line-height:1.6;color:var(--muted-foreground);margin:10px 0 0}.wu-foot{font-size:11px;line-height:1.6;color:var(--muted-foreground);border-top:0.5px solid var(--border);margin-top:20px;padding-top:10px}
+@media(max-width:640px){.wu-cats{grid-template-columns:1fr}.wu-hero h1{font-size:23px}}
+</style>
+<div class="wu-root">
+  <h2 class="sr-only">{{一句摘要：这周最值得知道什么；不含分数}}</h2>
+  <div class="wu-meta" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>模型选型参谋 · 每周模型速览</span><span>{{YYYY-Www}} · {{日期}}</span></div>
+  <div class="wu-hero">
+    <h1>{{本周标题，人话，不含分数}}</h1>
+    <p>{{2–3 句：这周的信息 + 和你有什么关系}}</p>
+    <span class="wu-chip">{{这一期的小标签}}</span>
+  </div>
+  <section class="wu-sec">
+    <div class="wu-head"><h2>最近发布</h2><span>新上的，先看这几个</span></div>
+    <div class="wu-release">
+      <article class="wu-card">
+        <div class="top"><b>{{模型名}}</b><span class="wu-meta">{{日期}}</span></div>
+        <p>{{它是什么、能帮人做什么，不写分数}}</p>
+        <div class="wu-facts"><div><b>在哪用</b><span>{{平台 / 套餐 / 还没入口}}</span></div><div><b>能不能试</b><span>{{能不能选 / 大概花多少积分}}</span></div></div>
+      </article>
+    </div>
+  </section>
+  <section class="wu-sec">
+    <div class="wu-head"><h2>按类别看</h2><span>按你正在做的事找</span></div>
+    <div class="wu-cats">
+      <article class="wu-cat"><div class="top"><span class="wu-ico">图</span><span>图片模型</span></div><h3>看图、做图</h3><p>{{适合谁 + 例子}}</p><div class="wu-try">可以试：{{模型或未核到}}<span style="color:var(--muted-foreground)"> · {{免费 / 积分}}</span></div></article>
+      <article class="wu-cat"><div class="top"><span class="wu-ico">视</span><span>视频模型</span></div><h3>看视频、做视频</h3><p>{{适合谁 + 例子}}</p><div class="wu-try">可以试：{{模型或未核到}}<span style="color:var(--muted-foreground)"> · {{免费 / 积分}}</span></div></article>
+      <article class="wu-cat"><div class="top"><span class="wu-ico">数</span><span>数据分析</span></div><h3>做表、整理数据</h3><p>{{适合谁 + 例子}}</p><div class="wu-try">可以试：{{模型或未核到}}<span style="color:var(--muted-foreground)"> · {{免费 / 积分}}</span></div></article>
+      <article class="wu-cat"><div class="top"><span class="wu-ico">文</span><span>写作 / 资料</span></div><h3>写东西、读长资料</h3><p>{{适合谁 + 例子}}</p><div class="wu-try">可以试：{{模型或未核到}}<span style="color:var(--muted-foreground)"> · {{免费 / 积分}}</span></div></article>
+      <article class="wu-cat"><div class="top"><span class="wu-ico">码</span><span>编程</span></div><h3>写代码、改项目</h3><p>{{适合谁 + 例子}}</p><div class="wu-try">可以试：{{模型或未核到}}<span style="color:var(--muted-foreground)"> · {{免费 / 积分}}</span></div></article>
+      <article class="wu-cat"><div class="top"><span class="wu-ico">长</span><span>长文</span></div><h3>啃很长的文件</h3><p>{{适合谁 + 例子}}</p><div class="wu-try">可以试：{{模型或未核到}}<span style="color:var(--muted-foreground)"> · {{免费 / 积分}}</span></div></article>
+    </div>
+  </section>
+  <section class="wu-sec">
+    <div class="wu-head"><h2>本周可以试试</h2><span>不是让你马上换主选</span></div>
+    <div class="wu-list">
+      <div class="wu-item"><span class="no">01</span><div><b>{{模型名}} · {{免费 / 积分}}</b><span>{{适合什么活；为什么可以试}}</span></div></div>
+      <div class="wu-item"><span class="no">02</span><div><b>{{模型名}} · {{免费 / 积分}}</b><span>{{适合什么活；为什么可以试}}</span></div></div>
+      <div class="wu-item"><span class="no">03</span><div><b>{{模型名}} · {{免费 / 积分}}</b><span>{{适合什么活；为什么可以试}}</span></div></div>
+    </div>
+    <p class="wu-note">用着顺就继续；这页是给你多一个选择，不是要折腾。</p>
+  </section>
+  <div class="wu-foot">{{依据：模型目录、公开资料和你界面菜单，日期}} · 未核到就写“未核到” · 0.00x 可能限时，以你客户端为准。</div>
+</div>
