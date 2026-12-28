@@ -8,12 +8,13 @@
 
 ## 安装
 
-- 源目录：`skill/model-selection-advisor/`（本仓库）
+- 源目录：`model-selection-advisor/`（本仓库）
 - WorkBuddy 已安装路径：`~/.workbuddy-ai/skills/model-selection-advisor/`
-- 同步：`rsync -a --delete skill/model-selection-advisor/ ~/.workbuddy-ai/skills/model-selection-advisor/`
+- 首次安装：把本仓库的 `model-selection-advisor/` 文件夹复制到上面的技能目录。
+- 后续升级：`rsync -a --delete model-selection-advisor/ ~/.workbuddy-ai/skills/model-selection-advisor/`
 - 不需要重新“导入安装包”；下一次技能调用读取磁盘上的新文件。
 
-## 现在会怎么回答（v0.17）
+## 现在会怎么回答（v0.18）
 
 - 从 **28 个候选**出发：官方 19 全部 + 4 个其它已知 + Gemini 4 五款。
   数据现状：16 个有同版综合分（其中 12 个有倍率、可排序）、12 个缺同版分、22 个有倍率。缺数据不是差。
@@ -33,7 +34,7 @@
 - `references/weekly-update.widget.html` — 周更速览（宿主主题变量）
 - `references/workbuddy-model-catalog-2026-12-25.json` — 全量候选与倍率/分数
 - `references/weekly-pack.json` — 周包（不可手改语义）
-- `references/rules.md` — 规则速查 v0.17
+- `references/rules.md` — 规则速查 v0.18
 - `references/response-examples.md` — 回答样例
 - `references/ask-user-question.md` — AskUserQuestion 用法
 - `references/scheduling.md` — 周更自包含提示词
@@ -43,7 +44,5 @@
 ## 自检
 
 ```bash
-python3 skill/model-selection-advisor/scripts/verify_skill.py
-python3 scripts/verify_workbuddy_coverage.py
-python3 scripts/validate_weekly_pack.py
+python3 model-selection-advisor/scripts/verify_skill.py
 ```
