@@ -2,7 +2,7 @@
 
 一个只给建议、不改设置的模型选型助手。当前主要为 **WorkBuddy 国内版** 设计：用户问“我该用哪个模型”时，用看得到的价格、能力和当前可见菜单给一个能直接执行的首选；用户不知道选什么时，会弹出可点选项而不是让人猜。
 
-当前测试包版本：**v0.20（2026-12-28）**。
+当前测试包版本：**v0.21（2026-12-28）**。
 
 > **非官方测试版**：本项目不是腾讯、WorkBuddy、Anthropic、OpenAI、Moonshot、智谱或其他模型厂商的官方项目，也不代表其立场。模型名称/价格/测试/商标归各自权利人。资料截至 2026-12-25（随包说明），请以你的客户端为准。当前是测试包，不承诺生产可用或持续维护。
 
@@ -19,12 +19,13 @@
 说：`用 model-selection-advisor 帮我设每周自动周更`。
 
 - 它会先确认时间（默认周一 09:00，Asia/Shanghai）与范围。
-- **周更样式不依赖会话模型**：模型只写结构化内容，`scripts/weekly_card.py` 用固定 HTML 模板生成卡片并在默认浏览器打开；换成 Hy4.1 flash 或其他模型也不会改变卡片的 HTML/CSS 或排版。
+- **周更样式由脚本固定，显示位置是当前对话**：模型只写结构化内容，`scripts/weekly_card.py` 用固定 HTML 模板生成完整的 `show_widget` 载荷（`title`、`widget_code`、`loading_messages`）；模型原样调用 `show_widget`，由 WorkBuddy 在对话里渲染。模型不再自己写 HTML/CSS。
 - 在 WorkBuddy 5.13.4 创建定时任务时只提供 **允许完全访问**。需要你本人确认授权；不接受就不要开启，只复制提示词手动设置。
 - 周更触发时会先运行 `scripts/weekly_collect.py` 现场抓 WorkBuddy 官方 Model 文档、Changelog、定价、Credits，再用搜索查上一周新发布，写入用户本机状态：
   `~/.workbuddy-ai/model-selection-advisor-state/weekly-snapshots/<日期>.json`
   与 `last-seen.json`。不依赖开发者每周手工更新周包。
-- 周更由脚本生成固定的本地 HTML 卡片并自动打开，不出分数、百分比或排名；不调用 `show_widget`，不依赖 `DeepSeek-V4.1-Flash` 等任何特定模型。
+- 周更卡片的样式和 HTML 由脚本生成，不出分数、百分比或排名；不再自动打开浏览器，也不用文件卡或长报告替代。
+- **宿主边界**：WorkBuddy 只有在会话模型调用 `show_widget` 时才会把卡片渲染进对话。如果模型不调用或当前宿主没有该工具，Skill 无法强制出卡，会明确说明无法渲染。
 
 详细步骤见 [安装与测试说明](model-selection-advisor/README-TESTER.md) 与 `model-selection-advisor/references/onboarding.md`。
 
@@ -41,7 +42,7 @@
 - 候选/价格里含 2026-12-25 一个开发者示例账号的菜单观察（`userMenuSeen`、部分 `0.00x`）。**这不是你的账户。**请以你自己的界面为准；0.00x 可能是限时活动。
 - 缺 AA v5.1.1 同版分的模型、缺倍率的模型明确写“未核到”。不代表差。
 - 周更现场采集依赖公开网站可访问；来源失败时应显示“本周无法核验”，不会假装没有新发布。
-- 另一台电脑实测发现 Hy4.1 flash 不出原生卡片；v0.20 已把样式/渲染移出模型，改成固定脚本生成 HTML 并打开。定时任务可能排队延迟。
+- 另一台电脑实测发现 Hy4.1 flash 不出原生卡片。v0.21 已把周更的 HTML/CSS 改为脚本预生成，模型只转交 `show_widget` 载荷；但“是否发起这次工具调用”仍由会话模型和宿主决定，不能承诺任何模型都绝对出卡。定时任务也可能排队延迟。
 
 ## 开发/检查
 
@@ -50,7 +51,7 @@
 ```bash
 python3 model-selection-advisor/scripts/verify_skill.py
 python3 model-selection-advisor/scripts/weekly_collect.py --date 2026-12-28 --out /tmp/smoke.json
-python3 model-selection-advisor/scripts/weekly_card.py --data <weekly-card-data.json> --out-dir /tmp/weekly-preview --no-open
+python3 model-selection-advisor/scripts/weekly_card.py --data <weekly-card-data.json> --out-dir /tmp/weekly-preview
 ```
 
 `verify_skill.py` 通过后说明包结构与周包引用一致；`weekly_collect.py` 验证现场采集链路。
