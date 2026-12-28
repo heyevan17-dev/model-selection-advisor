@@ -1,0 +1,9 @@
+{
+  "name": "model-selection-advisor",
+  "displayName": "模型选型参谋",
+  "version": "0.18",
+  "packVersion": "2026-W52",
+  "packDate": "2026-12-24",
+  "entrypoint": "SKILL.md",
+  "description": "只推荐的模型选型建议：区域全能主推、档位、成本、专项补充、升级条件与周更提醒；不自动切换、不改设置。"
+}
