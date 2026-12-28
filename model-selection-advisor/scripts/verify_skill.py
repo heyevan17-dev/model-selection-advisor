@@ -27,7 +27,7 @@ def main() -> int:
             errors.append(f"missing {rel}")
     skill = (HERE / "SKILL.md").read_text(encoding="utf-8")
     manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.19":
+    if manifest.get("packVersion") != "2026-W52" or manifest.get("version") != "0.20":
         errors.append("manifest metadata")
     if not (HERE / "references/last-seen.json").exists():
         errors.append("missing last-seen.json")
@@ -37,18 +37,32 @@ def main() -> int:
         errors.append("SKILL.md frontmatter name")
     if "references/weekly-pack.json" not in skill:
         errors.append("SKILL.md does not point to pack")
-    if "show_widget" not in skill or "weekly-update.widget.html" not in skill:
-        errors.append("SKILL.md must require the native weekly card")
-    if "DeepSeek-V4.1-Flash" not in skill or "先出卡片" not in skill:
-        errors.append("SKILL.md missing verified card model / card-first rule")
+    if "weekly_card.py" not in skill:
+        errors.append("SKILL.md must require the deterministic weekly renderer")
+    if "不得调用 `show_widget` 来画周更卡" not in skill:
+        errors.append("SKILL.md missing no-show_widget rule for weekly cards")
     if "widget_guidelines" not in skill:
-        errors.append("SKILL.md missing current widget guidelines tool name")
-    if not (HERE / "references/weekly-update.widget.html").exists():
-        errors.append("missing references/weekly-update.widget.html")
+        errors.append("SKILL.md missing current widget guidelines tool name (daily cards)")
+    for rel in (
+        "scripts/weekly_card.py",
+        "references/weekly-card.template.html",
+        "references/weekly-card-data.example.json",
+        "references/runtime-compatibility.md",
+    ):
+        if not (HERE / rel).exists():
+            errors.append(f"missing {rel}")
+    if (HERE / "references/weekly-update.widget.html").exists():
+        errors.append("old model-drawn weekly widget must not ship")
     if (HERE / "references/weekly-update-text.md").exists():
         errors.append("all-text weekly experiment must not ship")
-    if not (HERE / "references/runtime-compatibility.md").exists():
-        errors.append("missing references/runtime-compatibility.md")
+    card_template = HERE / "references/weekly-card.template.html"
+    if card_template.exists():
+        card_html = card_template.read_text(encoding="utf-8")
+        for marker in ("WorkBuddy 每周模型速览", "最近发布", "按类别看", "本周可以试试"):
+            if marker not in card_html:
+                errors.append(f"weekly card template missing {marker}")
+        if "{{HEADLINE}}" not in card_html:
+            errors.append("weekly card placeholder missing")
     pack = json.loads((HERE / "references/weekly-pack.json").read_text(encoding="utf-8"))
     if pack.get("packVersion") != "2026-W52" or pack.get("rulesetVersion") != "reco-rules-0.2":
         errors.append("pack metadata mismatch")

@@ -1,52 +1,54 @@
 # 定时提醒 · 自包含提示词
 
-## v0.19：周更必须出原生可视卡片（2026-12-28 用户 P0）
+## v0.20：周更卡由固定脚本渲染（2026-12-28；不再由模型画卡）
 
-每周速览的统一形式是 **`show_widget` 渲染的 `references/weekly-update.widget.html` 原生卡片**。2026-12-28 另一台电脑截图显示：运行模型是 **Hy4.1 flash** 时只输出了一篇很长的“来源核验 / 19 款基线”文字，没有出现卡片；本机已验证 **DeepSeek-V4.1-Flash** 调用 `show_widget` 成功并在定时任务里显示卡片。详见 `references/runtime-compatibility.md`。
+周更样式不能取决于会话模型。v0.19 的 `show_widget` 方案需要模型自己调用宿主工具；不同模型可能不调用或调用失败，导致一台电脑是卡片、另一台是长文字。v0.20 起把**样式和显示移出模型**：
 
-- 开始周更前确认工具列表有 `show_widget`；建议用户在 **DeepSeek-V4.1-Flash** 下运行周更（不要擅自改模型设置）。旧任务如果用的是其他模型且没有卡片，让用户切到 DeepSeek-V4.1-Flash 再跑；不要假装已经出卡。
-- 采集和填表完成后，**先调用 `show_widget` 出完整卡片，再写正文**。卡片调用成功后正文最多 2–3 句结论，**不重抄卡片内容、不贴来源核验状态、不列 19 款官方全名单、不贴 URL 清单或采集日志**。
-- 如果当前会话没有 `show_widget`，或调用失败/报错：只说明“当前会话没有成功渲染周更卡片，请切到 DeepSeek-V4.1-Flash 重试”并停止。**禁止用长篇文章、Markdown 清单、HTML 代码块代替卡片。**
-- 当前 WorkBuddy 的可视化说明工具是 `widget_guidelines`（旧版叫 `read_me`）；工具列表显示哪个就用哪个，不要因为找不到旧名就放弃 `show_widget`。
+1. 模型只写结构化内容 JSON：`<stateDir>/weekly-data-<date>.json`，键见 `references/weekly-card-data.example.json`。
+2. 运行 `python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json`。脚本用固定模板 `references/weekly-card.template.html` 生成 `weekly-cards/weekly-card-<date>.html` 和 `weekly-cards/weekly-card-latest.html`，并尝试在现代默认浏览器打开卡片。
+3. **不要调用 `show_widget` 来生成周更卡，不要手写/改写 HTML/CSS，不要用长篇文字代替。** 旧定时提示词里的 `show_widget`、`read_me`、`weekly-update.widget.html` 都已废弃，以本节为准。
+4. 如果 JSON 校验失败，按报错改 JSON 再运行脚本；不要退回模型自写长报告。渲染成功后，最终回复最多 2 句（例如“已生成并打开：<路径>”），不重抄卡片全文。
+5. 工具里有 `present_files` 时，可把生成的 HTML 路径交给宿主，方便在 WorkBuddy 里打开同一张卡；但不管它是否成功，`weekly_card.py` 已经生成了固定卡片并尝试在浏览器打开。样式始终以脚本生成的 HTML 为准。
 
-## v0.18 周更必须现场采集（2026-12-28；取代“只读周包”）
+**为什么这样能保证样式一致**：卡片模板、CSS、排版、字段校验和显示路径都在仓库里，由 Python 脚本执行；模型只提供纯文本内容字段。换模型只可能影响文案/检索质量，不会再出现“A 模型有卡片、B 模型没有卡片”或卡片样式不同。
 
-周更的每个触发必须走 `references/weekly-collection-protocol.md`，先运行
+## v0.18 起的现场采集（继续有效）
+
+周更的每个触发必须走 `references/weekly-collection-protocol.md`：先运行
 `python3 scripts/weekly_collect.py --date <YYYY-MM-DD>`，抓 WorkBuddy 官方 Model/Changelog/定价/积分
-与条件可用 v3/config，落盘 `<stateDir>/weekly-snapshots/<date>.json`；再用搜索找上一周新发布并填
-`releaseCandidates`（只记有原文 URL+日期的）；最后生成周更卡。**旧 weekly-pack 的 changes:[] 不能当
-“没有新发布”的证据**，也不许只读旧副本。来源失败/partial 就写“本周无法核验”。
+与条件可用的 v3/config，落盘 `<stateDir>/weekly-snapshots/<date>.json`；再用搜索找上一周新发布并填
+`releaseCandidates`（只记有原文 URL+日期的）；最后写成内容 JSON 并运行 `weekly_card.py`。
+**旧 weekly-pack 的 changes:[] 不能当“没有新发布”的证据**，也不许只读旧副本。来源失败/partial 就写
+“本周无法完整核验”，绝不能说“本周没有新发布”。
 
+## 周更 = 模型动态内容，不是日常选型卡（2026-12-25 用户 P1）
 
-## 周更 = 模型动态页，不是推荐卡（2026-12-25 用户 P1）
+每周速览内容比日常推荐更完整，但**展示结构固定**：
 
-每周推送要比日常推荐卡**更完整、更全面**，像一个“大模型介绍页”，按类别分板块卡片：
-视频模型 / 图片模型 / 数据分析 / 写作 / 编程 / 长文。内容必须包括：
-最近发布了哪些模型、已经能用在哪些平台、哪些可以试。**不要再用日常选型卡那种单首选布局。**
+- 顶端：覆盖周期、采集日期，加一句本周最值得知道的事 + 两三句说明。
+- 「最近发布」每条写模型名、日期、能做什么、**在哪能用到**（平台 / 套餐）、能不能试；最多 8 条。
+  没有新发布写“本周暂无已核实的新发布”。来源失败或没搜成写“本周无法完整核验”。不编。
+- 「按类别看」六类（图片、视频、数据分析、写作·资料、编程、长文）；没有数据就写“未核到”，不要硬凑名字。WorkBuddy 没有直接生图/生视频入口时，不承诺平台内出图。
+- 「本周可以试试」最多 3 条，带花费；这是试玩建议，不是叫用户换主选。没有合适条目时脚本会显示固定提示。
+- **不要评分/分数/百分比/排名**。价格倍率用“不扣积分 / 0.xx 倍 / 未核到”说。
+- 先按 weekly-collection-protocol 现场采集，再和上次成功快照对比；catalog 是 12-25 的底账，不能当 fresh 源。新模型/优惠不自动换主推。
+- 只推荐不改设置。上次没看成功，就把漏掉的变化放最前。
 
-**WorkBuddy `show_widget` 宿主主题契约（2026-12-25 查到）**：第一次使用先调用 `widget_guidelines(modules=["mockup"])`（旧名 `read_me`）；不能写死色值/渐变/阴影/字体，必须用宿主变量：
-`var(--font-sans)`、`var(--foreground)`、`var(--muted-foreground)`、`var(--background)`、`var(--card)`、`var(--card-foreground)`、
-`var(--muted)`、`var(--border)`、`var(--status-info)`、`var(--status-info-surface)`、`var(--border-radius-lg)` 等；
-不要自造颜色变量。`weekly-update.widget.html` 已是 v0.16 主题变量版。若模型自定义配色/渐变，会被宿主主题规则逼成黑白，
-不要再这样做。生成前不用先读代码，但输出要保留 CSS 变量原样，不得改成 `#132445` 或 `var(--foreground)` 背景块。
+**内容 JSON 的最小结构**（完整示例见 `references/weekly-card-data.example.json`）：
 
-**周更页面不要评分（2026-12-25 用户 P2）**：不出现任何分数、百分比、排名、名次、评测缩写；
-不要写“43 分、43.4、综合分、公开评分、能打多少分”。只用普通人话：“适合日常写作、能看图看视频、够用、
-你没见过的新变化未核到”。价格倍率可以写，但用“不扣积分 / 花多少积分”说清楚。把数字成绩换成能力描述。
+```json
+{
+  "date": "YYYY-MM-DD", "periodStart": "YYYY-MM-DD", "periodEnd": "YYYY-MM-DD",
+  "headline": "一句话结论", "summary": "两三句说明",
+  "releasesStatus": "confirmed | none | unverified",
+  "releases": [{"name":"...", "date":"YYYY-MM-DD", "what":"...", "record":"...", "where":"...", "canTry":"..."}],
+  "categories": {"image":{"fit":"...","try":"...","cost":"..."}, "video":{}, "data":{}, "writing":{}, "coding":{}, "longform":{}},
+  "tryList": [{"name":"...", "cost":"...", "why":"..."}],
+  "sourceNote": "一句话来源核验说明，不要贴完整 URL 清单"
+}
+```
 
-
-- 必须用 `show_widget` 渲染 `references/weekly-update.widget.html`（专用周更版式，不是
-  `selection-card.widget.html`，也不要套 msa 选型卡）。
-- 顶端：一句话本周最值得知道的事 + 2–3 句人话。
-- 「最近发布」：每条写模型名、日期、能做什么、**在哪能用到**（平台 / 套餐）、能不能试；
-  没有新发布就写“本周暂无已核实的新发布”。没核到写未核到，不编。
-- 「按类别看」：六类卡片（图片模型、视频模型、数据分析、写作/资料、编程、长文）都要有；
-  每类写清例子 + “可以试：X”；没有数据就写 “未核到”，不要硬凑名字。
-- 「本周可以试试」：最多 3 条，带花费；这是信息和试玩建议，**不是叫用户换主选**。
-- 不能回到“本周不用换 + 0 条变化”的极短卡；那太像推荐卡、不够当介绍页。即使没变化，也按
-  页面结构把六类都列出来，说明哪些维持、哪些未核到。
-- **周更先按 weekly-collection-protocol 现场采集，再和上次成功快照对比**；catalog 是 12-25 的底账，release date 缺，不能当 fresh 源。新模型/优惠不自动换主推。
-- 只推荐不改设置。上次没看成功，就把漏掉的变化放最前（last-seen 规则）。
+字段里的值一律是普通文字，由 `weekly_card.py` 转义；不要自己往 JSON 里写 HTML 标签。`releasesStatus` 必须如实：有已核实发布用 `confirmed`，确认没有新发布用 `none`，无法核验用 `unverified`。
 
 先问：你希望星期几、几点、用哪个时区？默认建议周一 09:00（Asia/Shanghai）。
 把用户的范围（平台 / 国内或国际、套餐、渠道、关注场景）和时区写进提示词。
@@ -64,15 +66,14 @@
    落到 <stateDir>/weekly-snapshots/<date>.json（带 fetchedAt/URL/sha256/lastUpdated）。
 2) 用可用的搜索/网页阅读查上一周（周一 00:00 到周日 23:59，Asia/Shanghai）的新发布；只看有官方原文 URL+日期的记录，填 snapshot 的
    releaseCandidates（name,date,maker,sourceUrl,sourceType,whatItDoes,availability,canTry,status）。
-   “WorkBuddy 已上架/能用”只认官方页和用户界面；外部公告只能说已发布，不能当作 WorkBuddy 可用。
-   传闻/即将发布不算。
+   “WorkBuddy 已上架/能用”只认官方页和用户界面；外部公告只能说已发布，不能当作 WorkBuddy 可用。传闻/即将发布不算。
 3) 读 snapshot 的 addedOfficialModels / removedOfficialModels / modelListChanged / changelogRecent。
    没有新模型也要看这份现场快照，不能看旧 weekly-pack 的 changes:[] 就说“无新发布”。
-   任一来源失败或 collectionStatus=partial → 对应写“本周无法核验/未核到”，不能写“无新发布”。
-4) 最重要：用 show_widget 渲染 references/weekly-update.widget.html 的「每周模型速览」原生卡片。
-   优先使用 DeepSeek-V4.1-Flash（已验证能出卡）；如果当前没有 show_widget 或调用失败，不要写长报告，只说明需要切换到 DeepSeek-V4.1-Flash 重试。
-   卡片包含最近发布、六类（图片模型/视频模型/数据分析/写作·资料/编程/长文）、本周可以试试；整页不要分数/百分比/排名。
-   卡片成功后再写最多 2–3 句摘要；不要在正文重复贴「来源核验状态」「19 款官方基线」「来源 URL 清单」或采集日志。
+   任一来源失败或 collectionStatus=partial → 按无法完整核验处理，不能写“无新发布”。
+4) 把周更内容写成 <stateDir>/weekly-data-<date>.json（结构见 references/weekly-card-data.example.json，字段值全是普通文字）。
+   然后运行 python3 scripts/weekly_card.py --data <stateDir>/weekly-data-<date>.json。
+   卡片由该脚本用固定模板生成并自动打开；你不要调用 show_widget，不要自己写 HTML/CSS，不要用长报告替代。
+   最后回复最多 2 句（例如已生成并打开的卡片路径）。如 present_files 可用，可把生成的 HTML 路径交给它以便在 WorkBuddy 中查看。
 5) 成功后只更新 <stateDir>/last-seen.json 的 lastSeenAt/lastSnapshotDate/lastSnapshotFile；
    weekly-pack.json 是旧手工数据，不要改。不要改任何设置。
 ```
@@ -84,5 +85,5 @@
 没有定时能力的宿主：每次会话开始时看 `<stateDir>/last-seen.json` 的 lastSnapshotDate 与最新 snapshot；
 有更新就把变化放最前。不再用旧 weekly-pack 的 changes 判定。
 
-`<stateDir>/last-seen.json` 的用途：保存上次成功采集。`lastSnapshotDate` + `lastSnapshotFile` 是 v0.18 的
+`<stateDir>/last-seen.json` 的用途：保存上次成功采集。`lastSnapshotDate` + `lastSnapshotFile` 是 v0.18 起的
 新鲜度依据；旧 lastSeenPackVersion 只作遗留字段。没有上次快照就说明无上次版本；不得编造变化。
